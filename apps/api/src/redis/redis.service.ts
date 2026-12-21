@@ -2,6 +2,7 @@ import {
   HttpStatus,
   Injectable,
   type OnApplicationShutdown,
+  type OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createClient, type RedisClientType } from 'redis';
@@ -10,7 +11,7 @@ import type { Env } from '../config/env.validation.js';
 
 /** Redis giữ phiên và bộ đếm, mất đi thì người dùng đăng nhập lại, không mất dữ liệu nghiệp vụ. */
 @Injectable()
-export class RedisService implements OnApplicationShutdown {
+export class RedisService implements OnModuleInit, OnApplicationShutdown {
   readonly client: RedisClientType;
 
   constructor(config: ConfigService<Env, true>) {
@@ -22,7 +23,11 @@ export class RedisService implements OnApplicationShutdown {
     });
     // Không có listener thì lỗi kết nối làm sập tiến trình.
     this.client.on('error', () => undefined);
-    void this.client.connect().catch(() => undefined);
+  }
+
+  /** Chờ lần kết nối đầu. Redis chưa sẵn sàng thì vẫn khởi động, client tự nối lại ở nền. */
+  async onModuleInit(): Promise<void> {
+    await this.client.connect().catch(() => undefined);
   }
 
   /** Chạy lệnh Redis. Redis không dùng được thì trả 503, không để lộ thành lỗi 500. */
