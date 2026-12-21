@@ -9,6 +9,8 @@ import { createClient, type RedisClientType } from 'redis';
 import { ApiException } from '../shared/errors/api.exception.js';
 import type { Env } from '../config/env.validation.js';
 
+const INITIAL_CONNECT_WAIT_MS = 1_000;
+
 /** Redis giữ phiên và bộ đếm, mất đi thì người dùng đăng nhập lại, không mất dữ liệu nghiệp vụ. */
 @Injectable()
 export class RedisService implements OnModuleInit, OnApplicationShutdown {
@@ -27,7 +29,13 @@ export class RedisService implements OnModuleInit, OnApplicationShutdown {
 
   /** Chờ lần kết nối đầu. Redis chưa sẵn sàng thì vẫn khởi động, client tự nối lại ở nền. */
   async onModuleInit(): Promise<void> {
-    await this.client.connect().catch(() => undefined);
+    // connect() không bao giờ báo lỗi khi còn tự nối lại, nên phải tự đặt hạn chờ.
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, INITIAL_CONNECT_WAIT_MS);
+    });
+    await Promise.race([this.client.connect().catch(() => undefined), timeout]);
+    clearTimeout(timer);
   }
 
   /** Chạy lệnh Redis. Redis không dùng được thì trả 503, không để lộ thành lỗi 500. */
