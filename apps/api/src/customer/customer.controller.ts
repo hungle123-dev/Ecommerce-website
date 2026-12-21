@@ -11,10 +11,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
-import {
-  CurrentUser,
-  type AuthUser,
-} from '../shared/decorators/current-user.decorator.js';
+import { CurrentUser } from '../shared/decorators/current-user.decorator.js';
+import type { AuthUser } from '../shared/decorators/current-user.decorator.js';
 import { AddressService } from './address.service.js';
 import {
   addressListSchema,
@@ -23,12 +21,14 @@ import {
   profileSchema,
   updateAddressSchema,
   updateProfileSchema,
-  type AddressList,
-  type AddressView,
-  type CreateAddressInput,
-  type Profile,
-  type UpdateAddressInput,
-  type UpdateProfileInput,
+} from './dto/customer.dto.js';
+import type {
+  AddressList,
+  AddressView,
+  CreateAddressInput,
+  Profile,
+  UpdateAddressInput,
+  UpdateProfileInput,
 } from './dto/customer.dto.js';
 import { ProfileService } from './profile.service.js';
 

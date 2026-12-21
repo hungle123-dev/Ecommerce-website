@@ -1,4 +1,8 @@
-export function FormError({ message }: { message?: string }) {
+interface FormErrorProps {
+  message?: string;
+}
+
+export function FormError({ message }: FormErrorProps) {
   if (!message) return null;
   return (
     <p

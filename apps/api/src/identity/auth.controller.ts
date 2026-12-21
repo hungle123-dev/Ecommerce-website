@@ -12,10 +12,8 @@ import { ApiOkResponse } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 import type { Env } from '../config/env.validation.js';
-import {
-  CurrentUser,
-  type AuthUser,
-} from '../shared/decorators/current-user.decorator.js';
+import { CurrentUser } from '../shared/decorators/current-user.decorator.js';
+import type { AuthUser } from '../shared/decorators/current-user.decorator.js';
 import { Public } from '../shared/decorators/public.decorator.js';
 import { AccountRepository } from './account.repository.js';
 import { AuthService, toSessionUser } from './auth.service.js';
@@ -25,10 +23,8 @@ import {
   resendVerificationSchema,
   sessionUserSchema,
   verifyEmailSchema,
-  type LoginInput,
-  type RegisterInput,
-  type SessionUser,
 } from './dto/auth.dto.js';
+import type { LoginInput, RegisterInput, SessionUser } from './dto/auth.dto.js';
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from './session.service.js';
 
 @Controller('auth')

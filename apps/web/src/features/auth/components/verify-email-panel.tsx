@@ -8,11 +8,15 @@ import { useFormRequest } from '@/hooks/use-form-request';
 import { browserApi, callApi } from '@/lib/http/browser-api';
 import { ResendVerificationForm } from './resend-verification-form';
 
+interface VerifyEmailPanelProps {
+  token?: string;
+}
+
 /**
  * Xác minh bằng nút bấm, không tự chạy khi mở trang. Nhờ vậy trình quét email
  * hay việc tải trước trang không vô tình dùng mất token.
  */
-export function VerifyEmailPanel({ token }: { token?: string }) {
+export function VerifyEmailPanel({ token }: VerifyEmailPanelProps) {
   const { pending, error, submit } = useFormRequest();
   const [done, setDone] = useState(false);
 

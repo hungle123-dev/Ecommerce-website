@@ -14,7 +14,11 @@ const MAX_ADDRESSES = 10;
 /** Đang mở form nào: thêm mới, sửa một địa chỉ, hoặc không có. */
 type Editing = 'new' | string | null;
 
-export function AddressBook({ addresses }: { addresses: Address[] }) {
+interface AddressBookProps {
+  addresses: Address[];
+}
+
+export function AddressBook({ addresses }: AddressBookProps) {
   const router = useRouter();
   const [editing, setEditing] = useState<Editing>(null);
   const [error, setError] = useState<string>();

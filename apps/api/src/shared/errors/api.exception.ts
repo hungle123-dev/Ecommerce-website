@@ -1,4 +1,5 @@
-import { HttpException, type HttpStatus } from '@nestjs/common';
+import { HttpException } from '@nestjs/common';
+import type { HttpStatus } from '@nestjs/common';
 import type { FieldError } from './problem.js';
 
 interface ApiExceptionOptions {

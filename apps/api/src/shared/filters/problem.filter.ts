@@ -1,11 +1,6 @@
 import { STATUS_CODES } from 'node:http';
-import {
-  Catch,
-  HttpException,
-  Logger,
-  type ArgumentsHost,
-  type ExceptionFilter,
-} from '@nestjs/common';
+import { Catch, HttpException, Logger } from '@nestjs/common';
+import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import type { Response } from 'express';
 import { getRequestId } from '../middleware/request-context.js';
 import { ApiException } from '../errors/api.exception.js';

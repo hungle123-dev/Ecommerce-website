@@ -1,9 +1,5 @@
-import {
-  HttpStatus,
-  Injectable,
-  type CanActivate,
-  type ExecutionContext,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC } from '../shared/decorators/public.decorator.js';
 import { REQUIRED_PERMISSIONS } from '../shared/decorators/require-permission.decorator.js';

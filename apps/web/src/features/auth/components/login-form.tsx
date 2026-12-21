@@ -2,14 +2,19 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { Input } from '@/components/ui/input';
 import { useFormRequest } from '@/hooks/use-form-request';
 import { browserApi, callApi } from '@/lib/http/browser-api';
 
-export function LoginForm({ next }: { next: string }) {
+interface LoginFormProps {
+  next: string;
+}
+
+export function LoginForm({ next }: LoginFormProps) {
   const router = useRouter();
   const { pending, error, fieldErrors, submit } = useFormRequest();
   const [email, setEmail] = useState('');

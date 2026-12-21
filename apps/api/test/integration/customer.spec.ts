@@ -1,5 +1,6 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { signIn, type Browser } from '../setup/accounts.js';
+import { signIn } from '../setup/accounts.js';
+import type { Browser } from '../setup/accounts.js';
 import { useTestInfrastructure } from '../setup/test-environment.js';
 
 const address = (name: string) => ({

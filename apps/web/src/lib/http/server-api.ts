@@ -1,5 +1,6 @@
 import 'server-only';
-import { createApiClient, type Problem } from '@strideshop/api-client';
+import { createApiClient } from '@strideshop/api-client';
+import type { Problem } from '@strideshop/api-client';
 import {
   ApiInvalidBodyError,
   ApiResponseError,

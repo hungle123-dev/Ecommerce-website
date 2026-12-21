@@ -5,10 +5,8 @@ import { ApiException } from '../shared/errors/api.exception.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { MailService } from '../mail/mail.service.js';
 import { RateLimiter } from '../redis/rate-limiter.service.js';
-import {
-  AccountRepository,
-  type AccountWithAccess,
-} from './account.repository.js';
+import { AccountRepository } from './account.repository.js';
+import type { AccountWithAccess } from './account.repository.js';
 import { AuthTokenService } from './auth-token.service.js';
 import type { LoginInput, RegisterInput, SessionUser } from './dto/auth.dto.js';
 import { PasswordService } from './password.service.js';

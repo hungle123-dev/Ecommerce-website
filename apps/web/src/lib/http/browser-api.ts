@@ -1,4 +1,5 @@
-import { createApiClient, type Problem } from '@strideshop/api-client';
+import { createApiClient } from '@strideshop/api-client';
+import type { Problem } from '@strideshop/api-client';
 
 /** Gọi API từ trình duyệt qua cùng origin, nên cookie phiên tự được gửi kèm. */
 export const browserApi = createApiClient({ baseUrl: '/api/v1' });

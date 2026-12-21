@@ -5,7 +5,11 @@ interface BreadcrumbItem {
   label: string;
 }
 
-export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
+interface BreadcrumbProps {
+  items: BreadcrumbItem[];
+}
+
+export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
     <nav aria-label="Vị trí hiện tại">
       <ol className="flex flex-wrap gap-2 text-sm text-neutral-600">

@@ -7,16 +7,12 @@ import {
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
-import {
-  CurrentUser,
-  type AuthUser,
-} from '../shared/decorators/current-user.decorator.js';
+import { CurrentUser } from '../shared/decorators/current-user.decorator.js';
+import type { AuthUser } from '../shared/decorators/current-user.decorator.js';
 import { RequirePermission } from '../shared/decorators/require-permission.decorator.js';
 import { AccountAdminService } from './account-admin.service.js';
-import {
-  lockAccountSchema,
-  type LockAccountInput,
-} from './dto/account-admin.dto.js';
+import { lockAccountSchema } from './dto/account-admin.dto.js';
+import type { LockAccountInput } from './dto/account-admin.dto.js';
 
 @Controller('admin/accounts')
 @RequirePermission('account.manage')

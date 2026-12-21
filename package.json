@@ -24,6 +24,7 @@
     "db:create-admin": "pnpm --filter api run db:create-admin"
   },
   "devDependencies": {
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   }
 }

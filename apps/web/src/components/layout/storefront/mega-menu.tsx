@@ -1,8 +1,12 @@
 import type { CategoryNode } from '@strideshop/api-client';
 import Link from 'next/link';
 
+interface MegaMenuProps {
+  categories: CategoryNode[];
+}
+
 /** Menu cho màn hình rộng. Danh mục con mở khi rê chuột hoặc đi tới bằng phím Tab. */
-export function MegaMenu({ categories }: { categories: CategoryNode[] }) {
+export function MegaMenu({ categories }: MegaMenuProps) {
   return (
     <nav aria-label="Danh mục" className="hidden md:block">
       <ul className="flex gap-8">

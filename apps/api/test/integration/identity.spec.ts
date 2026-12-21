@@ -35,7 +35,7 @@ describe('Tài khoản và phiên', () => {
     const { createTestApp } = await import('../setup/create-test-app.js');
     app = await createTestApp();
     prisma = app.get(PrismaService);
-    await seedRoles();
+    seedRoles();
   });
   beforeEach(() => resetRateLimits(app));
   afterAll(async () => {

@@ -1,4 +1,5 @@
-import { useId, type ComponentProps } from 'react';
+import { useId } from 'react';
+import type { ComponentProps } from 'react';
 
 interface InputProps extends Omit<ComponentProps<'input'>, 'id' | 'className'> {
   label: string;

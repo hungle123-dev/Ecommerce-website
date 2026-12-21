@@ -34,3 +34,30 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 - `apps/web` — Next.js App Router
 - `apps/api` — NestJS (ESM), prefix `/api/v1`
 - `packages/api-client` — Kiểu và client sinh từ OpenAPI, không sửa tay
+
+### `apps/api/src`
+
+Mỗi tính năng là một thư mục riêng ngay dưới `src/`, theo tài liệu NestJS. Test đơn vị nằm cạnh file nguồn, e2e và integration nằm trong `test/`.
+
+- `identity/`, `customer/`, `catalog/` — module nghiệp vụ: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`
+- `database/`, `redis/`, `mail/`, `logging/` — kết nối hạ tầng, mỗi thứ một module
+- `audit/` — nhật ký thao tác đặc quyền
+- `shared/` — decorator, filter, middleware, pipe, lỗi dùng chung
+- `config/`, `health/` — cấu hình và kiểm tra sống
+
+### `apps/web/src`
+
+`app/` chỉ định tuyến (route group `(storefront)`, `(auth)`, `(account)`). Code còn lại nằm ở thư mục cùng cấp.
+
+- `features/<tên>/` — `api/`, `components/`, `utils/` của từng tính năng
+- `components/` — `ui/` nút và ô nhập, `layout/` header, footer, sidebar, `shared/` thành phần chung
+- `lib/`, `hooks/` — gọi API, phiên, tiện ích
+
+## Quy ước code
+
+- Import kiểu dùng `import type { X }` ở dòng riêng, không viết `type` trong ngoặc. Riêng API, class được tiêm qua constructor phải là import thường để NestJS tiêm được.
+- Component có props thì khai báo `interface <Tên>Props`, không viết kiểu ngay tại tham số.
+- `export default` chỉ cho file Next.js quy định (`page`, `layout`, `error`…). Còn lại dùng `export function` hoặc `export const`.
+- Prettier tự lo nháy đơn, dấu phẩy cuối, độ rộng 80 và thứ tự class Tailwind. Chạy `pnpm format`.
+- Màu giao diện dùng thang `neutral`, thông báo lỗi `red`, thành công `green`, cảnh báo `amber`.
+- Comment bằng tiếng Việt, ngắn, giải thích lý do chứ không lặp lại code.

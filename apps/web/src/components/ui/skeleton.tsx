@@ -1,4 +1,8 @@
-export function Skeleton({ className }: { className: string }) {
+interface SkeletonProps {
+  className: string;
+}
+
+export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"

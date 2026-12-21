@@ -1,11 +1,8 @@
-import {
-  HttpStatus,
-  Injectable,
-  type OnApplicationShutdown,
-  type OnModuleInit,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import type { OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createClient, type RedisClientType } from 'redis';
+import { createClient } from 'redis';
+import type { RedisClientType } from 'redis';
 import { ApiException } from '../shared/errors/api.exception.js';
 import type { Env } from '../config/env.validation.js';
 
