@@ -6,6 +6,8 @@ describe('validateEnv', () => {
   it('dùng giá trị mặc định khi không khai báo', () => {
     expect(validateEnv({ DATABASE_URL })).toEqual({
       PORT: 3001,
+      LOG_FORMAT: 'text',
+      API_DOCS: false,
       DATABASE_URL,
     });
   });

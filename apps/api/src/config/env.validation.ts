@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+  LOG_FORMAT: z.enum(['text', 'json']).default('text'),
+  API_DOCS: z.stringbool().default(false),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 

@@ -2,7 +2,7 @@
 
 Cửa hàng giày và thời trang thể thao. Next.js, NestJS, PostgreSQL, Prisma.
 
-**Hiện trạng** — Xong M07 và M08: khung dự án, PostgreSQL, Redis, migration và dữ liệu mẫu. Chưa có nghiệp vụ.
+**Hiện trạng** — Xong M07 đến M09: khung dự án, database và dữ liệu mẫu, nền HTTP của API (kiểm tra input, dạng lỗi chung, request ID, log, OpenAPI). Chưa có nghiệp vụ.
 
 ## Chạy local
 
@@ -12,7 +12,7 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 2. Sao chép `apps/api/.env.example` thành `apps/api/.env`, và `apps/web/.env.example` thành `apps/web/.env.local`.
 3. `docker compose up -d --wait` để bật PostgreSQL (cổng 5440) và Redis (cổng 6390).
 4. `pnpm db:migrate`, rồi `pnpm db:seed`. Chạy lại seed không ghi đè dữ liệu đã có.
-5. `pnpm dev`, rồi mở http://localhost:3000. API ở http://localhost:3001/api/v1/health.
+5. `pnpm dev`, rồi mở http://localhost:3000. API ở http://localhost:3001/api/v1/health, tài liệu API ở http://localhost:3001/api/v1/docs.
 
 **Khi cổng đang bận** — Đổi `PORT` trong `apps/api/.env` và `API_INTERNAL_URL` trong `apps/web/.env.local` cho khớp. Cổng của web đặt khi chạy: `pnpm dev:web --port 3100`.
 

@@ -1,7 +1,6 @@
 import { execSync } from 'node:child_process';
 import { ConfigService } from '@nestjs/config';
 import { inject } from 'vitest';
-import { seedDatabase } from '../../prisma/seed-data.js';
 import type { Env } from '../../src/config/env.validation.js';
 import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 
@@ -11,7 +10,15 @@ describe('Database', () => {
     new ConfigService<Env, true>({ DATABASE_URL: databaseUrl }),
   );
 
-  beforeAll(() => seedDatabase(prisma));
+  const runPrisma = (command: string) =>
+    execSync(`pnpm exec prisma ${command}`, {
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+      stdio: 'pipe',
+    });
+
+  beforeAll(() => {
+    runPrisma('db seed');
+  });
   afterAll(() => prisma.$disconnect());
 
   const stockOf = (code: string) =>
@@ -19,15 +26,11 @@ describe('Database', () => {
 
   it('schema khớp với migration', () => {
     expect(() =>
-      execSync(
-        'pnpm exec prisma migrate diff --from-config-datasource --to-schema prisma --exit-code',
-        {
-          env: { ...process.env, DATABASE_URL: databaseUrl },
-          stdio: 'pipe',
-        },
+      runPrisma(
+        'migrate diff --from-config-datasource --to-schema prisma --exit-code',
       ),
     ).not.toThrow();
-  }, 30_000);
+  });
 
   it('seed đúng bộ dữ liệu học và khớp sổ biến động', async () => {
     expect((await stockOf('V01-BLK-42')).onHand).toBe(0);
@@ -57,7 +60,7 @@ describe('Database', () => {
     ];
     const before = await count();
 
-    await seedDatabase(prisma);
+    runPrisma('db seed');
 
     expect(await count()).toEqual(before);
     expect((await stockOf('V01-WHT-42')).onHand).toBe(8);

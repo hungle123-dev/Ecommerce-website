@@ -13,6 +13,7 @@ onlyBuiltDependencies:
   - prisma
 
 ignoredBuiltDependencies:
+  - '@scarf/scarf'
   - cpu-features
   - protobufjs
   - sharp
