@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Bí mật: chỉ commit file mẫu
+.env*
+!.env.example
+
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+
+
+# Tài liệu thiết kế chỉ giữ ở máy
+/docs/
