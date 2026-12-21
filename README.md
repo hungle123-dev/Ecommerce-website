@@ -2,28 +2,31 @@
 
 Cửa hàng giày và thời trang thể thao. Next.js, NestJS, PostgreSQL, Prisma.
 
-**Hiện trạng** — Xong khung M07. Chưa có database và nghiệp vụ.
+**Hiện trạng** — Xong M07 và M08: khung dự án, PostgreSQL, Redis, migration và dữ liệu mẫu. Chưa có nghiệp vụ.
 
 ## Chạy local
 
-Cần Node.js 24 (từ 24.15) và pnpm 10.
+Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 
 1. `pnpm install`
 2. Sao chép `apps/api/.env.example` thành `apps/api/.env`, và `apps/web/.env.example` thành `apps/web/.env.local`.
-3. `pnpm dev`, rồi mở http://localhost:3000. API ở http://localhost:3001/api/v1/health.
+3. `docker compose up -d --wait` để bật PostgreSQL (cổng 5440) và Redis (cổng 6390).
+4. `pnpm db:migrate`, rồi `pnpm db:seed`. Chạy lại seed không ghi đè dữ liệu đã có.
+5. `pnpm dev`, rồi mở http://localhost:3000. API ở http://localhost:3001/api/v1/health.
 
 **Khi cổng đang bận** — Đổi `PORT` trong `apps/api/.env` và `API_INTERNAL_URL` trong `apps/web/.env.local` cho khớp. Cổng của web đặt khi chạy: `pnpm dev:web --port 3100`.
 
 ## Lệnh kiểm tra
 
-| Lệnh             | Việc                  |
-| ---------------- | --------------------- |
-| `pnpm lint`      | Lint cả hai ứng dụng  |
-| `pnpm typecheck` | Kiểm tra kiểu         |
-| `pnpm test`      | Unit test             |
-| `pnpm test:e2e`  | Test API qua HTTP     |
-| `pnpm build`     | Build cả hai ứng dụng |
-| `pnpm format`    | Định dạng code        |
+| Lệnh                    | Việc                                 |
+| ----------------------- | ------------------------------------ |
+| `pnpm lint`             | Lint cả hai ứng dụng                 |
+| `pnpm typecheck`        | Kiểm tra kiểu                        |
+| `pnpm test`             | Unit test                            |
+| `pnpm test:e2e`         | Test API qua HTTP                    |
+| `pnpm test:integration` | Test trên PostgreSQL tạm, cần Docker |
+| `pnpm build`            | Build cả hai ứng dụng                |
+| `pnpm format`           | Định dạng code                       |
 
 ## Cấu trúc
 

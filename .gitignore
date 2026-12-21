@@ -5,6 +5,7 @@ out/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+apps/api/src/generated/
 
 # Bí mật: chỉ commit file mẫu
 .env*

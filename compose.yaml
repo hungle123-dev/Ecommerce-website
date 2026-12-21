@@ -1,0 +1,38 @@
+# Dịch vụ phụ trợ cho máy local. Mật khẩu ở đây chỉ dùng khi phát triển.
+# Đặt tên riêng để không dùng chung container và volume với dự án khác.
+name: strideshop-local
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: strideshop
+      POSTGRES_PASSWORD: strideshop
+      POSTGRES_DB: strideshop
+    ports:
+      - '127.0.0.1:5440:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U strideshop -d strideshop']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Lưu phiên đăng nhập, dùng từ M11.
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:6390:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
+  redis-data:

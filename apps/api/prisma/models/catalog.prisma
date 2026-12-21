@@ -1,0 +1,93 @@
+// Module sở hữu: Catalog. Số lượng tồn nằm ở inventory.prisma.
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  ARCHIVED
+
+  @@map("product_status")
+}
+
+enum Gender {
+  MEN
+  WOMEN
+  UNISEX
+
+  @@map("gender")
+}
+
+model Category {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  parentId     String?  @map("parent_id") @db.Uuid
+  name         String
+  slug         String
+  displayOrder Int      @default(0) @map("display_order")
+  visible      Boolean  @default(true)
+  version      Int      @default(1)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  // PostgreSQL coi hai NULL là khác nhau, nên danh mục gốc cần index riêng.
+  @@unique([parentId, slug])
+  @@unique([slug], map: "categories_root_slug_key", where: raw("parent_id IS NULL"))
+  @@map("categories")
+}
+
+model Product {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  categoryId  String?       @map("category_id") @db.Uuid
+  name        String
+  description String        @default("")
+  gender      Gender        @default(UNISEX)
+  status      ProductStatus @default(DRAFT)
+  version     Int           @default(1)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  category  Category?  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  colorways Colorway[]
+
+  @@index([categoryId])
+  @@map("products")
+}
+
+model Colorway {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  productId    String        @map("product_id") @db.Uuid
+  slug         String        @unique
+  colorName    String        @map("color_name")
+  colorFamily  String        @map("color_family")
+  priceVnd     Int           @map("price_vnd")
+  compareAtVnd Int?          @map("compare_at_vnd")
+  status       ProductStatus @default(DRAFT)
+  publishedAt  DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  skus    Sku[]
+
+  @@index([productId])
+  @@map("colorways")
+}
+
+model Sku {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  colorwayId String   @map("colorway_id") @db.Uuid
+  code       String   @unique
+  sizeCode   String   @map("size_code")
+  sizeSort   Int      @map("size_sort")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  colorway  Colorway        @relation(fields: [colorwayId], references: [id], onDelete: Restrict)
+  stock     StockItem?
+  movements StockMovement[]
+
+  @@unique([colorwayId, sizeCode])
+  @@map("skus")
+}

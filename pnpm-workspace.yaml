@@ -7,6 +7,14 @@ catalog:
   '@types/node': ^24.19.5
   typescript: ~6.0.3
 
+onlyBuiltDependencies:
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+
 ignoredBuiltDependencies:
+  - cpu-features
+  - protobufjs
   - sharp
+  - ssh2
   - unrs-resolver

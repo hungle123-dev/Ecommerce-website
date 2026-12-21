@@ -1,0 +1,38 @@
+// Module sở hữu: Inventory. Mọi thay đổi số dư phải ghi stock_movements trong cùng transaction.
+
+enum StockMovementReason {
+  RECEIPT
+  ADJUSTMENT
+
+  @@map("stock_movement_reason")
+}
+
+model StockItem {
+  skuId     String   @id @map("sku_id") @db.Uuid
+  onHand    Int      @default(0) @map("on_hand")
+  reserved  Int      @default(0)
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sku Sku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+
+  @@map("stock_items")
+}
+
+model StockMovement {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  skuId         String              @map("sku_id") @db.Uuid
+  deltaOnHand   Int                 @default(0) @map("delta_on_hand")
+  deltaReserved Int                 @default(0) @map("delta_reserved")
+  reason        StockMovementReason
+  actor         String
+  operationRef  String              @map("operation_ref")
+  occurredAt    DateTime            @default(now()) @map("occurred_at") @db.Timestamptz(3)
+
+  sku Sku @relation(fields: [skuId], references: [id], onDelete: Restrict)
+
+  // Gửi lại cùng một phiếu không được ghi lần hai.
+  @@unique([operationRef, skuId, reason])
+  @@index([skuId, occurredAt(sort: Desc), id(sort: Desc)])
+  @@map("stock_movements")
+}
