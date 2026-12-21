@@ -2,7 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { useTestInfrastructure } from '../setup/test-environment.js';
 import { PrismaService } from '../../src/database/prisma.service.js';
-import type { CategoryTree } from '../../src/catalog/category/dto/category-tree.dto.js';
+import type { CategoryTree } from '../../src/modules/catalog/application/dto/category-tree.dto.js';
 
 describe('GET /categories/tree', () => {
   let app: NestExpressApplication;

@@ -37,12 +37,29 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 
 ### `apps/api/src`
 
-Mỗi tính năng là một thư mục riêng ngay dưới `src/`, theo tài liệu NestJS. Test đơn vị nằm cạnh file nguồn, e2e và integration nằm trong `test/`.
+Mỗi module nghiệp vụ là một lục giác trong `modules/<tên>/`. Test đơn vị nằm cạnh file nguồn, e2e và integration nằm trong `test/`.
 
-- `identity/`, `customer/`, `catalog/` — module nghiệp vụ: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`
-- `database/`, `redis/`, `mail/`, `logging/` — kết nối hạ tầng, mỗi thứ một module
-- `audit/` — nhật ký thao tác đặc quyền
-- `shared/` — decorator, filter, middleware, pipe, lỗi dùng chung
+```text
+modules/<tên>/
+├── <tên>.module.ts        nối cổng với adapter
+├── index.ts               cổng duy nhất cho module khác và app
+├── domain/model/          TypeScript thuần: quy tắc nghiệp vụ, kiểm thử cạnh file
+├── application/
+│   ├── dto/               schema Zod và kiểu của dữ liệu vào ra
+│   ├── port/driving/      cổng vào: việc module làm được (use case, query)
+│   ├── port/driven/       cổng ra: thứ module cần từ bên ngoài (repository, mail, Redis)
+│   └── service/           cài đặt cổng vào, chỉ gọi domain và cổng ra
+└── infrastructure/
+    ├── adapter/           cài đặt cổng ra bằng Prisma, Redis, argon2, SMTP
+    └── restapi/           controller, guard: chỉ gọi cổng vào
+```
+
+Chiều phụ thuộc đi một hướng: `infrastructure → application → domain`. `oxlint` chặn import ngược: domain không import NestJS, Prisma, Zod hay hai tầng trên, application không import `infrastructure`, Prisma, Redis hay các module hạ tầng. Module khác chỉ import qua `index.ts`.
+
+- `modules/identity`, `modules/customer`, `modules/catalog` — module nghiệp vụ
+- `database/`, `redis/`, `mail/`, `logging/` — kết nối hạ tầng dùng chung, mỗi thứ một module
+- `audit/` — nhật ký thao tác đặc quyền, ghi trong cùng giao dịch với thay đổi
+- `shared/` — decorator, filter, middleware, pipe, lỗi dùng chung. Lỗi nghiệp vụ ném `UseCaseError`, `ProblemFilter` đổi ra mã HTTP
 - `config/`, `health/` — cấu hình và kiểm tra sống
 
 ### `apps/web/src`

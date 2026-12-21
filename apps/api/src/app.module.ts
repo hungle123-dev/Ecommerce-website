@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
-import { CatalogModule } from './catalog/catalog.module.js';
+import { CatalogModule } from './modules/catalog/index.js';
 import { MailModule } from './mail/mail.module.js';
 import { RedisModule } from './redis/redis.module.js';
-import { IdentityModule } from './identity/identity.module.js';
-import { CustomerModule } from './customer/customer.module.js';
+import { IdentityModule } from './modules/identity/index.js';
+import { CustomerModule } from './modules/customer/index.js';
 import { AuditModule } from './audit/audit.module.js';
 import { HealthModule } from './health/health.module.js';
 

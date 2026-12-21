@@ -5,6 +5,7 @@ import type { Response } from 'express';
 import { getRequestId } from '../middleware/request-context.js';
 import { ApiException } from '../errors/api.exception.js';
 import type { Problem } from '../errors/problem.js';
+import { HTTP_STATUS_OF_KIND, UseCaseError } from '../errors/use-case-error.js';
 
 const DEFAULT_CODES: Record<number, string> = {
   400: 'BAD_REQUEST',
@@ -19,6 +20,9 @@ const DEFAULT_CODES: Record<number, string> = {
 
 function statusOf(exception: unknown): number {
   if (exception instanceof HttpException) return exception.getStatus();
+  if (exception instanceof UseCaseError) {
+    return HTTP_STATUS_OF_KIND[exception.kind];
+  }
   // Lỗi 4xx của bộ đọc body Express, ví dụ body quá lớn.
   if (exception instanceof Error && 'statusCode' in exception) {
     const { statusCode } = exception;
@@ -33,7 +37,7 @@ function statusOf(exception: unknown): number {
   return 500;
 }
 
-/** Đổi mọi lỗi sang một dạng. Chỉ ApiException được đưa nội dung riêng ra ngoài. */
+/** Đổi mọi lỗi sang một dạng. Chỉ ApiException và UseCaseError được đưa nội dung riêng ra ngoài. */
 @Catch()
 export class ProblemFilter implements ExceptionFilter {
   private readonly logger = new Logger(ProblemFilter.name);
@@ -41,7 +45,10 @@ export class ProblemFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const res = host.switchToHttp().getResponse<Response>();
     const status = statusOf(exception);
-    const known = exception instanceof ApiException ? exception : undefined;
+    const known =
+      exception instanceof ApiException || exception instanceof UseCaseError
+        ? exception
+        : undefined;
     const code =
       known?.code ??
       DEFAULT_CODES[status] ??
@@ -64,9 +71,9 @@ export class ProblemFilter implements ExceptionFilter {
       code,
       detail: known?.detail,
       requestId: getRequestId(),
-      errors: known?.errors,
+      errors: known instanceof ApiException ? known.errors : undefined,
     };
-    if (known?.retryAfterSeconds) {
+    if (known instanceof ApiException && known.retryAfterSeconds) {
       res.setHeader('Retry-After', known.retryAfterSeconds);
     }
     res.status(status).type('application/problem+json').json(problem);

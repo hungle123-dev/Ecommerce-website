@@ -1,14 +1,7 @@
 import { createParamDecorator } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-
-/** Người đang đăng nhập, do SessionGuard gắn vào request. */
-export interface AuthUser {
-  id: string;
-  email: string;
-  emailVerified: boolean;
-  permissions: string[];
-}
+import type { AuthUser } from '../auth/auth-user.js';
 
 export type AuthenticatedRequest = Request & { user: AuthUser };
 

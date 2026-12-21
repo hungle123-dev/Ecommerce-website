@@ -6,5 +6,54 @@
   },
   "env": {
     "node": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/modules/*/domain/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/application/**", "**/infrastructure/**"],
+                "message": "domain không import application hay infrastructure."
+              },
+              {
+                "group": ["@nestjs/*", "@prisma/*", "**/generated/**", "zod"],
+                "message": "domain là TypeScript thuần, không import framework, ORM hay thư viện schema."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/modules/*/application/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/infrastructure/**",
+                  "**/generated/**",
+                  "**/database/**",
+                  "**/redis/**",
+                  "**/mail/**",
+                  "**/audit/**",
+                  "@prisma/*",
+                  "redis",
+                  "nodemailer",
+                  "@node-rs/*"
+                ],
+                "message": "application chỉ biết domain và cổng của chính nó. Khai cổng ở application/port/driven, cài đặt ở infrastructure."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }
