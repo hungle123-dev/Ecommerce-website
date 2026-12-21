@@ -1,9 +1,10 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Package nội bộ xuất thẳng TypeScript, chưa build sẵn.
+  transpilePackages: ['@strideshop/api-client'],
   turbopack: {
     rules: {
       '*.css': {

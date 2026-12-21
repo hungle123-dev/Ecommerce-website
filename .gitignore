@@ -19,3 +19,7 @@ apps/api/src/generated/
 
 # Tài liệu thiết kế chỉ giữ ở máy
 /docs/
+
+# Báo cáo ảnh chụp để tự review
+/report.html
+/report/

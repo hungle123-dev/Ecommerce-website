@@ -2,7 +2,7 @@
 
 Cửa hàng giày và thời trang thể thao. Next.js, NestJS, PostgreSQL, Prisma.
 
-**Hiện trạng** — Xong M07 đến M09: khung dự án, database và dữ liệu mẫu, nền HTTP của API (kiểm tra input, dạng lỗi chung, request ID, log, OpenAPI). Chưa có nghiệp vụ.
+**Hiện trạng** — Xong M07 đến M10: khung dự án, database và dữ liệu mẫu, nền API, nền giao diện với danh mục đọc từ database. Chưa có nghiệp vụ.
 
 ## Chạy local
 
@@ -25,6 +25,7 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 | `pnpm test`             | Unit test                            |
 | `pnpm test:e2e`         | Test API qua HTTP                    |
 | `pnpm test:integration` | Test trên PostgreSQL tạm, cần Docker |
+| `pnpm api:generate`     | Sinh lại API client khi API đổi      |
 | `pnpm build`            | Build cả hai ứng dụng                |
 | `pnpm format`           | Định dạng code                       |
 
@@ -32,3 +33,4 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 
 - `apps/web` — Next.js App Router
 - `apps/api` — NestJS (ESM), prefix `/api/v1`
+- `packages/api-client` — Kiểu và client sinh từ OpenAPI, không sửa tay

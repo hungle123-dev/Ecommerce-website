@@ -6,3 +6,5 @@ coverage/
 next-env.d.ts
 **/AGENTS.md
 apps/api/src/generated/
+packages/api-client/openapi.json
+packages/api-client/src/generated/

@@ -19,7 +19,8 @@
     "db:migrate": "pnpm --filter api run db:migrate",
     "db:seed": "pnpm --filter api run db:seed",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "api:generate": "pnpm --filter api run openapi:update && pnpm --filter @strideshop/api-client run generate"
   },
   "devDependencies": {
     "prettier": "^3.10.3"

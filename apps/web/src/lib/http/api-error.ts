@@ -1,12 +1,16 @@
-/** API có phản hồi nhưng báo lỗi. */
+/** API có phản hồi nhưng báo lỗi. Message chỉ dùng cho log ở server. */
 export class ApiResponseError extends Error {
-  constructor(readonly status: number) {
-    super(`API trả về mã ${status}`);
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+    readonly requestId?: string | null,
+  ) {
+    super(`API trả ${status} ${code ?? ''} [${requestId ?? 'không có mã'}]`);
     this.name = 'ApiResponseError';
   }
 }
 
-/** API trả 2xx nhưng nội dung không phải JSON, ví dụ sai địa chỉ hoặc trang lỗi của proxy. */
+/** API trả 2xx nhưng nội dung không phải JSON, ví dụ trang lỗi của proxy. */
 export class ApiInvalidBodyError extends Error {
   constructor(cause: unknown) {
     super('API trả dữ liệu không hợp lệ', { cause });

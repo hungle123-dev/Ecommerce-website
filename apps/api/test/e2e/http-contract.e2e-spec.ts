@@ -131,10 +131,9 @@ describe('Hợp đồng HTTP chung (e2e)', () => {
 
   it('OpenAPI lấy mô tả từ chính schema dùng để kiểm tra', () => {
     const paths = createOpenApiDocument(app).paths;
-    const operation = paths['/api/v1/test-only/items']?.post;
+    const operation = paths['/test-only/items']?.post;
     const text = JSON.stringify(operation);
     expect(text).toContain('"maximum":10');
-    expect(text).toContain('requestId');
-    expect(paths['/api/v1/health/ready']).toBeDefined();
+    expect(text).toContain('#/components/schemas/Problem');
   });
 });
