@@ -1,10 +1,10 @@
 import { Controller, Get, HttpStatus } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
-import { Public } from '../shared/decorators/public.decorator.js';
+import { Public } from '../shared/http/decorators/public.decorator.js';
 import { z } from 'zod';
-import { ApiException } from '../shared/errors/api.exception.js';
-import { PrismaService } from '../database/prisma.service.js';
-import { RedisService } from '../redis/redis.service.js';
+import { ApiException } from '../shared/http/errors/api.exception.js';
+import { PrismaService } from '../shared/persistence/prisma.service.js';
+import { RedisService } from '../shared/redis/redis.service.js';
 
 const healthSchema = z.object({ status: z.literal('ok') });
 type Health = z.infer<typeof healthSchema>;

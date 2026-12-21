@@ -2,8 +2,8 @@ import { Body, Controller, Get, Logger, Post } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { z } from 'zod';
-import { createOpenApiDocument } from '../../src/openapi.js';
-import { Public } from '../../src/shared/decorators/public.decorator.js';
+import { createOpenApiDocument } from '../../src/shared/http/openapi.js';
+import { Public } from '../../src/shared/http/decorators/public.decorator.js';
 import { captureLogs, createTestApp } from '../setup/create-test-app.js';
 
 const itemSchema = z.object({

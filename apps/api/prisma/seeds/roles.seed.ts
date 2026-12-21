@@ -1,4 +1,6 @@
 import type { Prisma } from '../../src/generated/prisma/client.js';
+import { IDENTITY_PERMISSIONS } from '../../src/modules/identity/application/permissions.js';
+import { MODULE_PERMISSIONS } from '../../src/permission-catalog.js';
 
 /** Quyền theo ma trận ở chương 08. Khách hàng không có vai trò. */
 const ROLES = {
@@ -19,7 +21,7 @@ const ROLES = {
       'promotion.manage',
       'review.moderate',
       'report.read',
-      'account.manage',
+      IDENTITY_PERMISSIONS.accountManage,
       'audit.read',
     ],
   },
@@ -42,9 +44,10 @@ const ROLES = {
 };
 
 export async function seedRoles(tx: Prisma.TransactionClient) {
-  const allPermissions = new Set(
-    Object.values(ROLES).flatMap((role) => role.permissions),
-  );
+  const allPermissions = new Set([
+    ...MODULE_PERMISSIONS,
+    ...Object.values(ROLES).flatMap((role) => role.permissions),
+  ]);
   await tx.permission.createMany({
     data: [...allPermissions].map((code) => ({ code })),
     skipDuplicates: true,

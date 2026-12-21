@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC } from '../../../../shared/decorators/public.decorator.js';
-import { REQUIRED_PERMISSIONS } from '../../../../shared/decorators/require-permission.decorator.js';
-import type { AuthenticatedRequest } from '../../../../shared/decorators/current-user.decorator.js';
+import { IS_PUBLIC } from '../../../../shared/http/decorators/public.decorator.js';
+import { REQUIRED_PERMISSIONS } from '../../../../shared/http/decorators/require-permission.decorator.js';
+import type { AuthenticatedRequest } from '../../../../shared/http/decorators/current-user.decorator.js';
 import { AUTHENTICATION_QUERY } from '../../application/port/driving/authentication.query.js';
 import type { AuthenticationQuery } from '../../application/port/driving/authentication.query.js';
 import { SESSION_COOKIE } from './session-cookie.js';

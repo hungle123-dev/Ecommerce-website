@@ -6,7 +6,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['test/integration/**/*.spec.ts'],
+    include: ['src/**/*.int.spec.ts', 'test/integration/**/*.spec.ts'],
     globalSetup: './test/integration/global-setup.ts',
     fileParallelism: false,
     // Test có gọi Prisma CLI nên cần lâu hơn mặc định.

@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { AuditService } from '../../../../audit/audit.service.js';
-import { PrismaService } from '../../../../database/prisma.service.js';
+import { AuditService } from '../../../../shared/audit/audit.service.js';
+import { PrismaService } from '../../../../shared/persistence/prisma.service.js';
 import type { Prisma } from '../../../../generated/prisma/client.js';
-import type { Account } from '../../domain/model/account.js';
-import { isUsable } from '../../domain/model/auth-token.js';
-import type { NewAuthToken } from '../../domain/model/auth-token.js';
+import type { Account } from '../../domain/model/account/account.js';
+import { isUsable } from '../../domain/model/account/auth-token.js';
+import type { NewAuthToken } from '../../domain/model/account/auth-token.js';
 import type {
   AccountRepositoryPort,
   NewAccount,

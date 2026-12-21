@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { UseCaseError } from '../../../../shared/errors/use-case-error.js';
-import type { AccountStatus } from '../../domain/model/account.js';
+import { IdentityUseCaseError } from '../exception/identity-use-case-error.js';
+import type { AccountStatus } from '../../domain/model/account/account.js';
 import { ACCOUNT_REPOSITORY_PORT } from '../port/driven/account-repository.port.js';
 import type { AccountRepositoryPort } from '../port/driven/account-repository.port.js';
 import { SESSION_STORE_PORT } from '../port/driven/session-store.port.js';
@@ -22,8 +22,7 @@ export class AccountAdminService implements AccountAdminUseCase {
     reason: string,
   ): Promise<void> {
     if (actorId === accountId) {
-      throw new UseCaseError(
-        'conflict',
+      throw new IdentityUseCaseError(
         'CANNOT_LOCK_SELF',
         'Bạn không thể tự khóa tài khoản của mình.',
       );
@@ -49,6 +48,6 @@ export class AccountAdminService implements AccountAdminUseCase {
       status,
       reason,
     });
-    if (!found) throw new UseCaseError('not_found', 'ACCOUNT_NOT_FOUND');
+    if (!found) throw new IdentityUseCaseError('ACCOUNT_NOT_FOUND');
   }
 }

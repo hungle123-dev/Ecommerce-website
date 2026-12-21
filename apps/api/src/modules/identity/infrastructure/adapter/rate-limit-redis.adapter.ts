@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { RateLimiter } from '../../../../redis/rate-limiter.service.js';
+import { RateLimiter } from '../../../../shared/redis/rate-limiter.service.js';
 import type {
   RateLimitPort,
   RateLimitRule,

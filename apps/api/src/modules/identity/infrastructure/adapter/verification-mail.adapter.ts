@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../../../config/env.validation.js';
-import { MailService } from '../../../../mail/mail.service.js';
+import { MailService } from '../../../../shared/mail/mail.service.js';
 import type { VerificationMailPort } from '../../application/port/driven/verification-mail.port.js';
 
 @Injectable()

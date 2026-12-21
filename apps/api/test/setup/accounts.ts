@@ -1,8 +1,8 @@
 import { hash } from '@node-rs/argon2';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request, { type Test } from 'supertest';
-import { PrismaService } from '../../src/database/prisma.service.js';
-import { RedisService } from '../../src/redis/redis.service.js';
+import { PrismaService } from '../../src/shared/persistence/prisma.service.js';
+import { RedisService } from '../../src/shared/redis/redis.service.js';
 import { WEB_ORIGIN } from './test-environment.js';
 
 export const PASSWORD = 'Mat-khau-dung-1';

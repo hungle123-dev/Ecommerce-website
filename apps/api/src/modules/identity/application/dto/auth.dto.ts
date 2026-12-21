@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Account } from '../../domain/model/account.js';
+import type { Account } from '../../domain/model/account/account.js';
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 

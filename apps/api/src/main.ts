@@ -4,8 +4,8 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import type { Env } from './config/env.validation.js';
 import { configureApp } from './configure-app.js';
-import { AppLogger } from './logging/app-logger.js';
-import { setupApiDocs } from './openapi.js';
+import { AppLogger } from './shared/logging/app-logger.js';
+import { setupApiDocs } from './shared/http/openapi.js';
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule, {
   bufferLogs: true,

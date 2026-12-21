@@ -1,5 +1,8 @@
-import type { Account, AccountStatus } from '../../../domain/model/account.js';
-import type { NewAuthToken } from '../../../domain/model/auth-token.js';
+import type {
+  Account,
+  AccountStatus,
+} from '../../../domain/model/account/account.js';
+import type { NewAuthToken } from '../../../domain/model/account/auth-token.js';
 
 export interface NewAccount {
   email: string;

@@ -1,7 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { UseCaseError } from '../../../../shared/errors/use-case-error.js';
-import { isLocked } from '../../domain/model/account.js';
-import { hashToken, issueAuthToken } from '../../domain/model/auth-token.js';
+import { IdentityUseCaseError } from '../exception/identity-use-case-error.js';
+import { isLocked } from '../../domain/model/account/account.js';
+import {
+  hashToken,
+  issueAuthToken,
+} from '../../domain/model/account/auth-token.js';
 import { toSessionUser } from '../dto/auth.dto.js';
 import type {
   LoginInput,
@@ -72,15 +75,13 @@ export class AuthService implements AuthUseCase {
       account?.passwordHash,
     );
     if (!account || !valid) {
-      throw new UseCaseError(
-        'unauthenticated',
+      throw new IdentityUseCaseError(
         'INVALID_CREDENTIALS',
         'Email hoặc mật khẩu không đúng.',
       );
     }
     if (isLocked(account)) {
-      throw new UseCaseError(
-        'forbidden',
+      throw new IdentityUseCaseError(
         'ACCOUNT_LOCKED',
         'Tài khoản đang bị khóa. Vui lòng liên hệ cửa hàng.',
       );
@@ -97,7 +98,7 @@ export class AuthService implements AuthUseCase {
 
   async me(accountId: string): Promise<SessionUser> {
     const account = await this.accounts.findById(accountId);
-    if (!account) throw new UseCaseError('unauthenticated', 'SESSION_REQUIRED');
+    if (!account) throw new IdentityUseCaseError('SESSION_REQUIRED');
     return toSessionUser(account);
   }
 
@@ -107,8 +108,7 @@ export class AuthService implements AuthUseCase {
       new Date(),
     );
     if (!verified) {
-      throw new UseCaseError(
-        'invalid',
+      throw new IdentityUseCaseError(
         'INVALID_TOKEN',
         'Liên kết không đúng, đã dùng hoặc đã hết hạn.',
       );

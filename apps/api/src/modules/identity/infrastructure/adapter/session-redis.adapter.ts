@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { RedisService } from '../../../../redis/redis.service.js';
-import { SESSION_TTL_SECONDS } from '../../domain/model/session.js';
+import { RedisService } from '../../../../shared/redis/redis.service.js';
+import { SESSION_TTL_SECONDS } from '../../domain/model/session/session.js';
 import type { SessionStorePort } from '../../application/port/driven/session-store.port.js';
 
 const sessionKey = (id: string) => `session:${id}`;

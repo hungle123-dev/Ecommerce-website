@@ -37,30 +37,41 @@ Cần Node.js 24 (từ 24.15), pnpm 10 và Docker.
 
 ### `apps/api/src`
 
-Mỗi module nghiệp vụ là một lục giác trong `modules/<tên>/`. Test đơn vị nằm cạnh file nguồn, e2e và integration nằm trong `test/`.
+Cấu trúc theo cách của dự án YBA: mỗi module nghiệp vụ là một lục giác trong `modules/<tên>/`. Test đơn vị nằm cạnh file nguồn, test tích hợp nằm trong `test/` của từng module, e2e nằm trong `apps/api/test/`.
 
 ```text
-modules/<tên>/
-├── <tên>.module.ts        nối cổng với adapter
-├── index.ts               cổng duy nhất cho module khác và app
-├── domain/model/          TypeScript thuần: quy tắc nghiệp vụ, kiểm thử cạnh file
-├── application/
-│   ├── dto/               schema Zod và kiểu của dữ liệu vào ra
-│   ├── port/driving/      cổng vào: việc module làm được (use case, query)
-│   ├── port/driven/       cổng ra: thứ module cần từ bên ngoài (repository, mail, Redis)
-│   └── service/           cài đặt cổng vào, chỉ gọi domain và cổng ra
-└── infrastructure/
-    ├── adapter/           cài đặt cổng ra bằng Prisma, Redis, argon2, SMTP
-    └── restapi/           controller, guard: chỉ gọi cổng vào
+src/
+├── main.ts · app.module.ts · configure-app.ts
+├── permission-catalog.ts   gom mã quyền của mọi module, seed vai trò đọc từ đây
+├── config/                 kiểm tra biến môi trường
+├── health/                 liveness và readiness
+├── shared/                 dùng chung, không biết module nào
+│   ├── auth/ http/         kiểu người dùng; decorator, lỗi, filter, middleware, pipe, OpenAPI
+│   └── persistence/ redis/ mail/ logging/ audit/   kết nối và dịch vụ kỹ thuật
+└── modules/<tên>/
+    ├── <tên>.module.ts     nối cổng với adapter, đăng ký bộ lọc lỗi
+    ├── index.ts            cổng duy nhất cho module khác và app
+    ├── domain/model/<aggregate>/        TypeScript thuần, test .spec.ts cạnh file
+    ├── application/
+    │   ├── dto/            schema Zod và kiểu dữ liệu vào ra
+    │   ├── exception/      <tên>-use-case-error.ts: mã lỗi có kiểu
+    │   ├── permissions.ts  mã quyền của module
+    │   ├── port/driving/   cổng vào (use case, query)
+    │   ├── port/driven/    cổng ra (repository, read, mail, Redis)
+    │   └── service/        cài đặt cổng vào
+    ├── infrastructure/
+    │   ├── adapter/        cài đặt cổng ra: Prisma, Redis, argon2, SMTP
+    │   ├── exceptionhandler/   đổi lỗi của module ra mã HTTP
+    │   └── restapi/{public,admin}/  controller theo người gọi
+    └── test/               test tích hợp *.int.spec.ts
 ```
 
-Chiều phụ thuộc đi một hướng: `infrastructure → application → domain`. `oxlint` chặn import ngược: domain không import NestJS, Prisma, Zod hay hai tầng trên, application không import `infrastructure`, Prisma, Redis hay các module hạ tầng. Module khác chỉ import qua `index.ts`.
+Chiều phụ thuộc đi một hướng: `infrastructure → application → domain`. `oxlint` chặn import ngược: domain không import NestJS, Prisma hay hai tầng trên, application không import `infrastructure`, Prisma, hay `shared/persistence`, `shared/redis`, `shared/mail`, `shared/audit`. Module khác chỉ import qua `index.ts`.
 
-- `modules/identity`, `modules/customer`, `modules/catalog` — module nghiệp vụ
-- `database/`, `redis/`, `mail/`, `logging/` — kết nối hạ tầng dùng chung, mỗi thứ một module
-- `audit/` — nhật ký thao tác đặc quyền, ghi trong cùng giao dịch với thay đổi
-- `shared/` — decorator, filter, middleware, pipe, lỗi dùng chung. Lỗi nghiệp vụ ném `UseCaseError`, `ProblemFilter` đổi ra mã HTTP
-- `config/`, `health/` — cấu hình và kiểm tra sống
+- Thư mục con theo aggregate (`profile/`, `address/`, `category/`) khi module có từ hai aggregate trở lên.
+- `public/` là phía khách (storefront), `admin/` là nhân viên và luôn có prefix `/admin` cùng `@RequirePermission`.
+- Cổng đọc (`*-read.port.ts`) cho truy vấn không đi qua aggregate, cổng `*-repository.port.ts` cho aggregate.
+- Lỗi nghiệp vụ ném `<Tên>UseCaseError(code)`; bộ lọc của module đổi ra HTTP. Lỗi chưa có bộ lọc rơi vào `ProblemFilter`.
 
 ### `apps/web/src`
 

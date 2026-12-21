@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ACCOUNT_REPOSITORY_PORT } from './application/port/driven/account-repository.port.js';
 import { PASSWORD_HASHER_PORT } from './application/port/driven/password-hasher.port.js';
 import { RATE_LIMIT_PORT } from './application/port/driven/rate-limit.port.js';
@@ -16,8 +16,9 @@ import { PasswordArgon2Adapter } from './infrastructure/adapter/password-argon2.
 import { RateLimitRedisAdapter } from './infrastructure/adapter/rate-limit-redis.adapter.js';
 import { SessionRedisAdapter } from './infrastructure/adapter/session-redis.adapter.js';
 import { VerificationMailAdapter } from './infrastructure/adapter/verification-mail.adapter.js';
-import { AccountAdminController } from './infrastructure/restapi/account-admin.controller.js';
-import { AuthController } from './infrastructure/restapi/auth.controller.js';
+import { IdentityErrorFilter } from './infrastructure/exceptionhandler/identity-error.filter.js';
+import { AccountAdminController } from './infrastructure/restapi/admin/account-admin.controller.js';
+import { AuthController } from './infrastructure/restapi/public/auth.controller.js';
 import { SessionGuard } from './infrastructure/restapi/session.guard.js';
 
 @Module({
@@ -32,6 +33,8 @@ import { SessionGuard } from './infrastructure/restapi/session.guard.js';
     { provide: AUTHENTICATION_QUERY, useClass: AuthenticationService },
     { provide: ACCOUNT_ADMIN_USE_CASE, useClass: AccountAdminService },
     { provide: APP_GUARD, useClass: SessionGuard },
+    // Lỗi application -> HTTP
+    { provide: APP_FILTER, useClass: IdentityErrorFilter },
   ],
 })
 export class IdentityModule {}

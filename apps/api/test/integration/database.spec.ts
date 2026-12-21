@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { ConfigService } from '@nestjs/config';
 import { inject } from 'vitest';
 import type { Env } from '../../src/config/env.validation.js';
-import { PrismaService } from '../../src/database/prisma.service.js';
+import { PrismaService } from '../../src/shared/persistence/prisma.service.js';
 
 describe('Database', () => {
   const databaseUrl = inject('databaseUrl');

@@ -1,4 +1,4 @@
-import { createOpenApiDocument } from '../../src/openapi.js';
+import { createOpenApiDocument } from '../../src/shared/http/openapi.js';
 import { createTestApp } from '../setup/create-test-app.js';
 
 // Cập nhật file khi API đổi có chủ đích: pnpm api:generate

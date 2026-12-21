@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../../../shared/auth/auth-user.js';
-import { UseCaseError } from '../../../../shared/errors/use-case-error.js';
-import { isLocked } from '../../domain/model/account.js';
+import { IdentityUseCaseError } from '../exception/identity-use-case-error.js';
+import { isLocked } from '../../domain/model/account/account.js';
 import { toSessionUser } from '../dto/auth.dto.js';
 import { ACCOUNT_REPOSITORY_PORT } from '../port/driven/account-repository.port.js';
 import type { AccountRepositoryPort } from '../port/driven/account-repository.port.js';
@@ -28,12 +28,12 @@ export class AuthenticationService implements AuthenticationQuery {
     const accountId = token ? await this.sessions.find(token) : null;
     const account = accountId ? await this.accounts.findById(accountId) : null;
     if (!account || isLocked(account)) {
-      throw new UseCaseError('unauthenticated', 'SESSION_REQUIRED');
+      throw new IdentityUseCaseError('SESSION_REQUIRED');
     }
 
     const user = toSessionUser(account);
     if (!requiredPermissions.every((code) => user.permissions.includes(code))) {
-      throw new UseCaseError('forbidden', 'FORBIDDEN');
+      throw new IdentityUseCaseError('FORBIDDEN');
     }
     return {
       id: user.id,
