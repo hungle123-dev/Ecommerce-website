@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { safeRedirectPath } from './safe-redirect';
+import { safeRedirectPath } from '@/lib/utils/safe-redirect';
 
 it.each([
   ['/account/addresses', '/account/addresses'],

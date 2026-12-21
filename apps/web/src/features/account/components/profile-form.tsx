@@ -7,7 +7,7 @@ import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { Input } from '@/components/ui/input';
-import { useFormRequest } from '@/hooks/use-form-request';
+import { useFormRequest } from '@/lib/http/use-form-request';
 import { browserApi, callApi } from '@/lib/http/browser-api';
 
 interface ProfileFormProps {

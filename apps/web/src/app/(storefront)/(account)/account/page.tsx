@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getProfile } from '@/features/account/api/get-account';
-import { ProfileForm } from '@/features/account/components/profile-form';
-import { ResendVerificationForm } from '@/features/auth/components/resend-verification-form';
+import { ProfileForm, getProfile } from '@/features/account';
+import { ResendVerificationForm } from '@/features/auth';
 
 export const metadata: Metadata = { title: 'Hồ sơ' };
 

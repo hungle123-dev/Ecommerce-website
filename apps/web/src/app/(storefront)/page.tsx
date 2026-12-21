@@ -1,8 +1,10 @@
 import { Suspense } from 'react';
-import { EmptyState } from '@/components/shared/empty-state';
-import { getCategoryTree } from '@/features/category/api/get-category-tree';
-import { CategoryList } from '@/features/category/components/category-list';
-import { CategoryListSkeleton } from '@/features/category/components/category-list-skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  CategoryList,
+  CategoryListSkeleton,
+  getCategoryTree,
+} from '@/features/catalog';
 
 export default function HomePage() {
   return (

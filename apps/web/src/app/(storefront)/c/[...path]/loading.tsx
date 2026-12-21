@@ -1,5 +1,5 @@
 import { Skeleton } from '@/components/ui/skeleton';
-import { CategoryListSkeleton } from '@/features/category/components/category-list-skeleton';
+import { CategoryListSkeleton } from '@/features/catalog';
 
 export default function Loading() {
   return (

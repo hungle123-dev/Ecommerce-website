@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
-import { useFormRequest } from '@/hooks/use-form-request';
+import { useFormRequest } from '@/lib/http/use-form-request';
 import { browserApi, callApi } from '@/lib/http/browser-api';
 import { ResendVerificationForm } from './resend-verification-form';
 

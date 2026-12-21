@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
-import { AccountSidebar } from '@/components/layout/account/account-sidebar';
-import { getSession } from '@/lib/auth/get-session';
+import { AccountSidebar } from '@/features/account';
+import { getSession } from '@/features/auth';
 
 export default function AccountLayout({ children }: LayoutProps<'/account'>) {
   return (

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LogoutButton } from '@/features/auth/components/logout-button';
+import { LogoutButton } from '@/features/auth';
 
 export function AccountSidebar() {
   return (

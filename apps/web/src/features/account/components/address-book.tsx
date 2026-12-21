@@ -3,7 +3,7 @@
 import type { Address } from '@strideshop/api-client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { EmptyState } from '@/components/shared/empty-state';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { browserApi, callApi } from '@/lib/http/browser-api';

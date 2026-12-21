@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { FormPage } from '@/components/shared/form-page';
-import { LoginForm } from '@/features/auth/components/login-form';
+import { AuthPage, LoginForm } from '@/features/auth';
 import { safeRedirectPath } from '@/lib/utils/safe-redirect';
 
 export const metadata: Metadata = { title: 'Đăng nhập' };
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
-    <FormPage title="Đăng nhập">
+    <AuthPage title="Đăng nhập">
       <Suspense>
         <Form searchParams={searchParams} />
       </Suspense>
-    </FormPage>
+    </AuthPage>
   );
 }
 

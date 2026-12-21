@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it } from 'vitest';
-import { Input } from './input';
+import { Input } from '@/components/ui/input';
 
 it('nối nhãn và lỗi với ô nhập', () => {
   render(<Input label="Email" error="Email không hợp lệ" />);

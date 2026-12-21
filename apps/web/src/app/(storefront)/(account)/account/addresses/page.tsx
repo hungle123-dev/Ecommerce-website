@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getAddresses } from '@/features/account/api/get-account';
-import { AddressBook } from '@/features/account/components/address-book';
+import { AddressBook, getAddresses } from '@/features/account';
 
 export const metadata: Metadata = { title: 'Địa chỉ' };
 

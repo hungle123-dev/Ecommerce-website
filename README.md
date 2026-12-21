@@ -77,9 +77,19 @@ Chiều phụ thuộc đi một hướng: `infrastructure → application → do
 
 `app/` chỉ định tuyến (route group `(storefront)`, `(auth)`, `(account)`). Code còn lại nằm ở thư mục cùng cấp.
 
-- `features/<tên>/` — `api/`, `components/`, `utils/` của từng tính năng
-- `components/` — `ui/` nút và ô nhập, `layout/` header, footer, sidebar, `shared/` thành phần chung
-- `lib/`, `hooks/` — gọi API, phiên, tiện ích
+```text
+src/
+├── app/            route, layout, loading, error: mỏng, gọi sang features
+├── features/<tên>/ auth, account, catalog: mỗi tính năng khép kín
+│   ├── api/ components/ utils/
+│   └── index.ts    cổng duy nhất cho app/ và tính năng khác
+├── components/     không biết tính năng nào
+│   ├── ui/         nút, ô nhập, breadcrumb, trạng thái rỗng và lỗi
+│   └── layout/     header, footer (nhận nội dung qua props)
+└── lib/            http/ (gọi API, useFormRequest), utils/
+```
+
+Chiều phụ thuộc `app → features → components → lib`, ESLint chặn import ngược. Tính năng khác chỉ import qua `index.ts` (`@/features/auth`), trong cùng tính năng dùng import tương đối.
 
 ## Quy ước code
 

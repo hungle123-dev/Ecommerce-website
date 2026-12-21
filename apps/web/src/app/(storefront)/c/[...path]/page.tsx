@@ -1,9 +1,11 @@
 import { notFound } from 'next/navigation';
-import { Breadcrumb } from '@/components/shared/breadcrumb';
-import { EmptyState } from '@/components/shared/empty-state';
-import { getCategoryTree } from '@/features/category/api/get-category-tree';
-import { CategoryList } from '@/features/category/components/category-list';
-import { findCategoryTrail } from '@/features/category/utils/find-category-trail';
+import { Breadcrumb } from '@/components/ui/breadcrumb';
+import { EmptyState } from '@/components/ui/empty-state';
+import {
+  CategoryList,
+  findCategoryTrail,
+  getCategoryTree,
+} from '@/features/catalog';
 
 export default async function CategoryPage({
   params,

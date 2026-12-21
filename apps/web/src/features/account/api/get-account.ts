@@ -1,4 +1,4 @@
-import { authHeaders } from '@/lib/auth/get-session';
+import { authHeaders } from '@/features/auth';
 import { readApi, serverApi } from '@/lib/http/server-api';
 
 export async function getProfile() {

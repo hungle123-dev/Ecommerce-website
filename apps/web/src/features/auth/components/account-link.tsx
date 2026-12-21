@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getSession } from '@/lib/auth/get-session';
+import { getSession } from '../api/get-session';
 
 /** Liên kết tài khoản trên header. API lỗi thì coi như chưa đăng nhập, header vẫn dùng được. */
 export async function AccountLink() {

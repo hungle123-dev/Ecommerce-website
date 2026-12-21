@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { FormPage } from '@/components/shared/form-page';
-import { VerifyEmailPanel } from '@/features/auth/components/verify-email-panel';
+import { AuthPage, VerifyEmailPanel } from '@/features/auth';
 
 export const metadata: Metadata = {
   title: 'Xác minh email',
@@ -13,11 +12,11 @@ export default function VerifyEmailPage({
   searchParams,
 }: PageProps<'/verify-email'>) {
   return (
-    <FormPage title="Xác minh email">
+    <AuthPage title="Xác minh email">
       <Suspense>
         <Panel searchParams={searchParams} />
       </Suspense>
-    </FormPage>
+    </AuthPage>
   );
 }
 

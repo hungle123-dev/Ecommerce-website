@@ -5,7 +5,7 @@ import {
   ApiInvalidBodyError,
   ApiResponseError,
   ApiUnreachableError,
-} from './api-error';
+} from '@/lib/http/api-error';
 
 const TIMEOUT_MS = 3000;
 
