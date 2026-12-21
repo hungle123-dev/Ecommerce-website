@@ -33,6 +33,18 @@ services:
       timeout: 3s
       retries: 10
 
+  # Hộp thư thử nghiệm, xem email ở http://localhost:8035.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - '127.0.0.1:1035:1025'
+      - '127.0.0.1:8035:8025'
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   postgres-data:
   redis-data:

@@ -1,15 +1,15 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
-import { inject } from 'vitest';
-import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
-import type { CategoryTree } from '../../src/modules/catalog/category/dto/category-tree.dto.js';
+import { useTestInfrastructure } from '../setup/test-environment.js';
+import { PrismaService } from '../../src/database/prisma.service.js';
+import type { CategoryTree } from '../../src/catalog/category/dto/category-tree.dto.js';
 
 describe('GET /categories/tree', () => {
   let app: NestExpressApplication;
   let prisma: PrismaService;
 
   beforeAll(async () => {
-    vi.stubEnv('DATABASE_URL', inject('databaseUrl'));
+    useTestInfrastructure();
     // AppModule đọc biến môi trường ngay khi được import, nên chỉ import sau khi đặt biến.
     const { createTestApp } = await import('../setup/create-test-app.js');
     app = await createTestApp();

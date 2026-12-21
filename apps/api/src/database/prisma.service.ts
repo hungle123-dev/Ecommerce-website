@@ -1,8 +1,8 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import type { Env } from '../../config/env.validation.js';
-import { PrismaClient } from '../../generated/prisma/client.js';
+import type { Env } from '../config/env.validation.js';
+import { PrismaClient } from '../generated/prisma/client.js';
 
 /** Kết nối mở ở truy vấn đầu tiên, nên API vẫn khởi động được khi DB chưa sẵn sàng. */
 @Injectable()

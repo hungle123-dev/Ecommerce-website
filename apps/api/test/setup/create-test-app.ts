@@ -3,7 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/configure-app.js';
-import { AppLogger } from '../../src/infrastructure/logging/app-logger.js';
+import { AppLogger } from '../../src/logging/app-logger.js';
 
 /** Dựng ứng dụng như main.ts. `controllers` là route chỉ có trong test. */
 export async function createTestApp(

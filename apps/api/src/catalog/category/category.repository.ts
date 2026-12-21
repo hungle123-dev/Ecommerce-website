@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/database/prisma.service.js';
+import { PrismaService } from '../../database/prisma.service.js';
 import type { CategoryRow } from './category-tree.js';
 
 @Injectable()

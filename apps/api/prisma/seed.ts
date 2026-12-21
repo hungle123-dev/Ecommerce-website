@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
 import { seedCategories } from './seeds/categories.seed.js';
+import { seedRoles } from './seeds/roles.seed.js';
 import { seedInventory } from './seeds/inventory.seed.js';
 import { seedProducts } from './seeds/products.seed.js';
 
@@ -14,6 +15,7 @@ const prisma = new PrismaClient({
 try {
   await prisma.$transaction(
     async (tx) => {
+      await seedRoles(tx);
       const categoryIds = await seedCategories(tx);
       await seedProducts(tx, categoryIds);
       await seedInventory(tx);

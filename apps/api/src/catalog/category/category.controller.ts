@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse } from '@nestjs/swagger';
+import { Public } from '../../shared/decorators/public.decorator.js';
 import { CategoryService } from './category.service.js';
 import {
   categoryTreeSchema,
@@ -10,6 +11,7 @@ import {
 export class CategoryController {
   constructor(private readonly categories: CategoryService) {}
 
+  @Public()
   @Get('tree')
   @ApiOkResponse({ standardSchema: categoryTreeSchema })
   getTree(): Promise<CategoryTree> {

@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 import { z } from 'zod';
 import { createOpenApiDocument } from '../../src/openapi.js';
+import { Public } from '../../src/shared/decorators/public.decorator.js';
 import { captureLogs, createTestApp } from '../setup/create-test-app.js';
 
 const itemSchema = z.object({
@@ -10,6 +11,9 @@ const itemSchema = z.object({
   quantity: z.int().min(1).max(10),
 });
 
+const ORIGIN = 'http://localhost:3000';
+
+@Public()
 @Controller('test-only')
 class TestOnlyController {
   private readonly logger = new Logger('TestOnly');
@@ -46,6 +50,7 @@ describe('Hợp đồng HTTP chung (e2e)', () => {
   it('input sai trả 400 kèm từng trường', async () => {
     const res = await http()
       .post('/api/v1/test-only/items')
+      .set('Origin', ORIGIN)
       .send({ skuId: 'x', quantity: 11 })
       .expect(400)
       .expect('Content-Type', /application\/problem\+json/);
@@ -61,6 +66,7 @@ describe('Hợp đồng HTTP chung (e2e)', () => {
   it('bỏ trường ngoài hợp đồng', async () => {
     const res = await http()
       .post('/api/v1/test-only/items')
+      .set('Origin', ORIGIN)
       .send({ skuId, quantity: 2, priceVnd: 1 })
       .expect(201);
     expect(res.body).toEqual({ skuId, quantity: 2 });
@@ -77,6 +83,7 @@ describe('Hợp đồng HTTP chung (e2e)', () => {
   ])('%s trả đúng dạng lỗi', async (_name, body, status, code) => {
     const res = await http()
       .post('/api/v1/test-only/items')
+      .set('Origin', ORIGIN)
       .type('json')
       .send(body)
       .expect(status);
@@ -127,6 +134,22 @@ describe('Hợp đồng HTTP chung (e2e)', () => {
       .get('/api/v1/health')
       .set('X-Request-Id', 'gia mao "level":"error"');
     expect(res.headers['x-request-id']).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it.each([
+    ['không có Origin', undefined],
+    ['Origin lạ', 'https://evil.example'],
+  ])('request ghi bị chặn khi %s', async (_name, origin) => {
+    const req = request(app.getHttpServer()).post('/api/v1/test-only/items');
+    if (origin) req.set('Origin', origin);
+
+    const res = await req.send({ skuId, quantity: 1 }).expect(403);
+
+    expect(res.body).toMatchObject({ code: 'ORIGIN_NOT_ALLOWED' });
+  });
+
+  it('request đọc không cần Origin', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health').expect(200);
   });
 
   it('OpenAPI lấy mô tả từ chính schema dùng để kiểm tra', () => {

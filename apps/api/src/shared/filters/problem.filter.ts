@@ -71,6 +71,9 @@ export class ProblemFilter implements ExceptionFilter {
       requestId: getRequestId(),
       errors: known?.errors,
     };
+    if (known?.retryAfterSeconds) {
+      res.setHeader('Retry-After', known.retryAfterSeconds);
+    }
     res.status(status).type('application/problem+json').json(problem);
   }
 }

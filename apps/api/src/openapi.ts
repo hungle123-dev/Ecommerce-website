@@ -1,6 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { problemSchema } from './common/errors/problem.js';
+import { problemSchema } from './shared/errors/problem.js';
 
 export function createOpenApiDocument(app: INestApplication) {
   const config = new DocumentBuilder()

@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { ConfigService } from '@nestjs/config';
 import { inject } from 'vitest';
 import type { Env } from '../../src/config/env.validation.js';
-import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
+import { PrismaService } from '../../src/database/prisma.service.js';
 
 describe('Database', () => {
   const databaseUrl = inject('databaseUrl');
@@ -109,5 +109,52 @@ describe('Database', () => {
         },
       }),
     ).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('seed vai trò theo ma trận quyền và mặc định không cấp gì cho khách', async () => {
+    const permissionsOf = async (code: string) =>
+      (
+        await prisma.rolePermission.findMany({
+          where: { role: { code } },
+          select: { permissionCode: true },
+        })
+      ).map((item) => item.permissionCode);
+
+    expect(await permissionsOf('CATALOG')).toEqual(['catalog.write']);
+    expect(await permissionsOf('WAREHOUSE')).not.toContain('catalog.write');
+    expect(await permissionsOf('ADMIN')).toEqual(
+      expect.arrayContaining([
+        'account.manage',
+        'audit.read',
+        'refund.approve',
+      ]),
+    );
+  });
+
+  it('lệnh tạo quản trị đầu tiên chỉ tạo một lần và không đổi mật khẩu đang dùng', async () => {
+    const run = (password: string) =>
+      execSync('pnpm exec tsx prisma/create-admin.ts', {
+        env: {
+          ...process.env,
+          DATABASE_URL: databaseUrl,
+          ADMIN_EMAIL: ' Chu@Strideshop.example ',
+          ADMIN_PASSWORD: password,
+        },
+        stdio: 'pipe',
+      }).toString();
+
+    expect(run('mat-khau-dau-tien')).toContain('Đã tạo');
+    const first = await prisma.account.findUniqueOrThrow({
+      where: { emailNormalized: 'chu@strideshop.example' },
+      include: { role: true },
+    });
+    expect(first.role?.code).toBe('ADMIN');
+    expect(first.emailVerifiedAt).not.toBeNull();
+
+    expect(run('mat-khau-khac')).toContain('đã tồn tại');
+    const second = await prisma.account.findUniqueOrThrow({
+      where: { id: first.id },
+    });
+    expect(second.passwordHash).toBe(first.passwordHash);
   });
 });

@@ -1,6 +1,6 @@
 import { ConsoleLogger } from '@nestjs/common';
-import { getRequestId } from '../../common/middleware/request-context.js';
-import type { Env } from '../../config/env.validation.js';
+import { getRequestId } from '../shared/middleware/request-context.js';
+import type { Env } from '../config/env.validation.js';
 
 /** Logger mặc định của Nest, thêm requestId vào mọi dòng log và che trường nhạy cảm. */
 export class AppLogger extends ConsoleLogger {

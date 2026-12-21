@@ -5,6 +5,13 @@ const envSchema = z.object({
   LOG_FORMAT: z.enum(['text', 'json']).default('text'),
   API_DOCS: z.stringbool().default(false),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  REDIS_URL: z.url({ protocol: /^redis$/ }),
+  SMTP_URL: z.url({ protocol: /^smtp$/ }),
+  MAIL_FROM: z.string().default('StrideShop <no-reply@strideshop.local>'),
+  /** Địa chỉ trang web, dùng cho liên kết trong email và kiểm tra nguồn request. */
+  WEB_ORIGIN: z.url().default('http://localhost:3000'),
+  /** Bật khi chạy sau HTTPS, để cookie phiên chỉ gửi qua kết nối an toàn. */
+  COOKIE_SECURE: z.stringbool().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;

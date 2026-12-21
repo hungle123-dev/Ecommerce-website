@@ -1,0 +1,79 @@
+// Module sở hữu: Identity. Hồ sơ và địa chỉ nằm ở customer.prisma.
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+
+  @@map("account_status")
+}
+
+enum AuthTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+
+  @@map("auth_token_purpose")
+}
+
+model Account {
+  id              String        @id @default(uuid(7)) @db.Uuid
+  emailNormalized String        @unique @map("email_normalized")
+  passwordHash    String        @map("password_hash")
+  emailVerifiedAt DateTime?     @map("email_verified_at") @db.Timestamptz(3)
+  status          AccountStatus @default(ACTIVE)
+  roleId          String?       @map("role_id") @db.Uuid
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  role      Role?            @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  profile   CustomerProfile?
+  addresses Address[]
+  tokens    AuthToken[]
+
+  @@map("accounts")
+}
+
+model Role {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  code        String           @unique
+  name        String
+  permissions RolePermission[]
+  accounts    Account[]
+
+  @@map("roles")
+}
+
+model Permission {
+  code  String           @id
+  roles RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId         String @map("role_id") @db.Uuid
+  permissionCode String @map("permission_code")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleId, permissionCode])
+  @@map("role_permissions")
+}
+
+/**
+ * Token dùng một lần để xác minh email hoặc đặt lại mật khẩu. Chỉ lưu bản băm.
+ */
+model AuthToken {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  accountId String           @map("account_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique @map("token_hash")
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime?        @map("used_at") @db.Timestamptz(3)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, purpose])
+  @@map("auth_tokens")
+}

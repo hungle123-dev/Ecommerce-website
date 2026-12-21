@@ -1,0 +1,31 @@
+// Module sở hữu: Customer.
+
+model CustomerProfile {
+  accountId String   @id @map("account_id") @db.Uuid
+  fullName  String   @map("full_name")
+  phone     String?
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("customer_profiles")
+}
+
+model Address {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  accountId  String   @map("account_id") @db.Uuid
+  fullName   String   @map("full_name")
+  phone      String
+  province   String
+  ward       String
+  streetLine String   @map("street_line")
+  isDefault  Boolean  @default(false) @map("is_default")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // Mỗi tài khoản tối đa một địa chỉ mặc định, kể cả khi hai yêu cầu chạy cùng lúc.
+  @@unique([accountId], map: "addresses_default_key", where: raw("is_default"))
+  @@index([accountId, createdAt, id])
+  @@map("addresses")
+}
