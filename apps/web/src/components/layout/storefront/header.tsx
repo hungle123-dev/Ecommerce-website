@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { getCategoryTree } from '@/features/category/api/get-category-tree';
+import { AccountLink } from './account-link';
 import { MegaMenu } from './mega-menu';
 import { MobileNavigation } from './mobile-navigation';
 
@@ -13,6 +14,9 @@ export function Header() {
         </Link>
         <Suspense>
           <Navigation />
+        </Suspense>
+        <Suspense fallback={<span className="w-20" />}>
+          <AccountLink />
         </Suspense>
       </div>
     </header>
