@@ -1,5 +1,9 @@
 import { connection } from 'next/server';
-import { ApiResponseError, ApiUnreachableError } from '@/lib/http/api-error';
+import {
+  ApiInvalidBodyError,
+  ApiResponseError,
+  ApiUnreachableError,
+} from '@/lib/http/api-error';
 import { serverGet } from '@/lib/http/server-api';
 
 async function readStatus(): Promise<{ ok: boolean; message: string }> {
@@ -12,6 +16,9 @@ async function readStatus(): Promise<{ ok: boolean; message: string }> {
     }
     if (error instanceof ApiResponseError) {
       return { ok: false, message: `API báo lỗi ${error.status}` };
+    }
+    if (error instanceof ApiInvalidBodyError) {
+      return { ok: false, message: 'API trả dữ liệu không hợp lệ' };
     }
     throw error;
   }

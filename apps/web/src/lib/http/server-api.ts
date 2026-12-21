@@ -1,5 +1,9 @@
 import 'server-only';
-import { ApiResponseError, ApiUnreachableError } from './api-error';
+import {
+  ApiInvalidBodyError,
+  ApiResponseError,
+  ApiUnreachableError,
+} from './api-error';
 
 const TIMEOUT_MS = 3000;
 
@@ -19,5 +23,12 @@ export async function serverGet<T>(path: `/${string}`): Promise<T> {
   }
 
   if (!response.ok) throw new ApiResponseError(response.status);
-  return (await response.json()) as T;
+
+  // Timeout vẫn có thể xảy ra khi đang đọc nội dung, sau khi đã nhận header.
+  try {
+    return (await response.json()) as T;
+  } catch (error) {
+    if (error instanceof SyntaxError) throw new ApiInvalidBodyError(error);
+    throw new ApiUnreachableError(error);
+  }
 }
