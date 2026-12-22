@@ -22,6 +22,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm bootstrap
+      - run: pnpm --filter @repo/api admin:create
       - run: pnpm --filter @repo/api test:integration
       - run: pnpm api:generate
       - run: git diff --exit-code -- packages/api-client

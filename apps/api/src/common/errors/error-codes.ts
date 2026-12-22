@@ -21,6 +21,7 @@ const CODE_BY_STATUS: Record<number, string> = {
   412: ERROR_CODES.STALE_VERSION,
   413: 'PAYLOAD_TOO_LARGE',
   415: 'UNSUPPORTED_MEDIA_TYPE',
+  428: 'PRECONDITION_REQUIRED',
   429: ERROR_CODES.TOO_MANY_REQUESTS,
   503: ERROR_CODES.DEPENDENCY_UNAVAILABLE,
 }
@@ -35,6 +36,7 @@ const DETAIL_BY_STATUS: Record<number, string> = {
   412: 'Dữ liệu đã thay đổi. Hãy tải lại bản mới.',
   413: 'Dữ liệu gửi lên quá lớn.',
   415: 'Định dạng dữ liệu không được hỗ trợ.',
+  428: 'Thiếu phiên bản (If-Match) của dữ liệu cần sửa.',
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
   503: 'Dịch vụ tạm thời không khả dụng. Vui lòng thử lại sau.',
 }

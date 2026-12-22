@@ -9,6 +9,7 @@ export type Account = components['schemas']['AccountDto']
 export type Profile = components['schemas']['ProfileDto']
 export type Address = components['schemas']['AddressDto']
 export type Problem = components['schemas']['ProblemDto']
+export type AdminCategory = components['schemas']['AdminCategoryDto']
 
 export const createApiClient = (baseUrl: string, headers?: Record<string, string>): ApiClient =>
   createClient<paths>({ baseUrl, cache: 'no-store', headers })

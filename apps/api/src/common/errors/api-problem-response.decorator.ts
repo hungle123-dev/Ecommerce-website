@@ -10,6 +10,7 @@ const DESCRIPTIONS: Record<number, string> = {
   404: 'Không tìm thấy (NOT_FOUND)',
   409: 'Xung đột dữ liệu (CONFLICT hoặc mã nghiệp vụ)',
   412: 'Phiên bản đã cũ (STALE_VERSION)',
+  428: 'Thiếu If-Match (PRECONDITION_REQUIRED)',
   429: 'Quá nhiều yêu cầu (TOO_MANY_REQUESTS)',
   500: 'Lỗi hệ thống (INTERNAL_ERROR)',
   503: 'Dịch vụ phụ thuộc không khả dụng (DEPENDENCY_UNAVAILABLE)',
