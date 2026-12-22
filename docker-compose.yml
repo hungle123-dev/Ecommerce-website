@@ -1,0 +1,19 @@
+name: strideshop
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: strideshop
+      POSTGRES_PASSWORD: strideshop_local
+      POSTGRES_DB: strideshop
+    ports:
+      - '127.0.0.1:5454:5432'
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U strideshop -d strideshop']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  data:

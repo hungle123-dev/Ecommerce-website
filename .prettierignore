@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+**/dist
+**/.next
+**/.turbo
+**/generated
+packages/api-client/src/schema.ts
+packages/api-client/openapi.json
+**/next-env.d.ts
+test-results
+playwright-report

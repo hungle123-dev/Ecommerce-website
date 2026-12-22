@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+.turbo/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+apps/api/src/generated/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+next-env.d.ts
+
+# Tài liệu thiết kế chỉ giữ ở máy
+/docs/
+
+# Báo cáo ảnh chụp để tự review
+/report.html
+/report/

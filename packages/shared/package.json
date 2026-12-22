@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "version": "0.1.0",
+  "name": "@repo/shared",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@repo/eslint-config": "workspace:*",
+    "typescript": "5.9.3",
+    "eslint": "^9.39.1",
+    "@types/node": "^22"
+  }
+}
