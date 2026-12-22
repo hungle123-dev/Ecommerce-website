@@ -668,3 +668,14 @@ form [role='alert'] {
   color: var(--accent);
   font-size: 12px;
 }
+.account-menu a {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.field input,
+.address-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

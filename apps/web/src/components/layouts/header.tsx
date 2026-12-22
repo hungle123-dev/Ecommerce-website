@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function Header({ nav, account }: { nav: ReactNode; account: ReactNode }) {
   return (
     <header>
-      <div className="wrap flex items-center justify-between">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-5 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/" className="brand">
             <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>

@@ -22,10 +22,11 @@ Nếu PowerShell chặn tệp `pnpm.ps1`, dùng `pnpm.cmd` thay cho `pnpm` trong
 | Kiểm tra API | [http://127.0.0.1:3101/api/v1/health](http://127.0.0.1:3101/api/v1/health)                   |
 | PostgreSQL   | `127.0.0.1:5454`                                                                             |
 | Redis        | `127.0.0.1:6390`                                                                             |
+| Mailpit      | [http://127.0.0.1:8054](http://127.0.0.1:8054), SMTP `127.0.0.1:1054`                        |
 
-`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL và Redis bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp dữ liệu mẫu (danh mục, bộ sưu tập, Velocity 01 cùng áo, mũ và tồn kho). Lệnh giữ nguyên tệp `.env` đã có, chạy lại không tạo bản ghi trùng và không ghi đè số tồn đã đổi. Chỉ chạy trên database phát triển. Docker Compose chỉ chạy PostgreSQL và Redis (API chưa kết nối Redis). FE và BE chạy bằng Node.js trên máy.
+`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL, Redis và Mailpit bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp dữ liệu mẫu (vai trò và quyền, danh mục, bộ sưu tập, Velocity 01 cùng áo, mũ và tồn kho). Lệnh giữ nguyên tệp `.env` đã có, chạy lại không tạo bản ghi trùng và không ghi đè số tồn đã đổi. Chỉ chạy trên database phát triển. Email xác minh gửi vào Mailpit. Tạo quản trị đầu tiên bằng `pnpm --filter @repo/api admin:create` sau khi đặt `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `apps/api/.env`. FE và BE chạy bằng Node.js trên máy.
 
-Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng PostgreSQL, Redis và giữ volume dữ liệu. Lần sau dùng `pnpm db:up` rồi `pnpm dev`.
+Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng PostgreSQL, Redis, Mailpit và giữ volume dữ liệu. Lần sau dùng `pnpm db:up` rồi `pnpm dev`.
 
 ## Vị trí mã nguồn
 
