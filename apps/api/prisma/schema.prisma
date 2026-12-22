@@ -249,3 +249,19 @@ model Address {
   @@index([accountId, createdAt])
   @@map("addresses")
 }
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  actorAccountId String?  @map("actor_account_id") @db.Uuid
+  action         String   @db.VarChar(60)
+  entityType     String   @map("entity_type") @db.VarChar(40)
+  entityId       String?  @map("entity_id") @db.VarChar(64)
+  data           Json     @default("{}")
+  requestId      String?  @map("request_id") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorAccountId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

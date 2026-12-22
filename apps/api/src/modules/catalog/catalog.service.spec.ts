@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import type { AuditService } from '../audit/audit.service'
 import type { CatalogRepository } from './catalog.repository'
 import { CatalogService } from './catalog.service'
 
@@ -13,9 +14,10 @@ const row = (id: string, parentId: string | null, slug: string, visible = true):
   visible,
 })
 const serviceOf = (rows: Row[]) =>
-  new CatalogService({
-    listCategories: () => Promise.resolve(rows),
-  } as unknown as CatalogRepository)
+  new CatalogService(
+    { listCategories: () => Promise.resolve(rows) } as unknown as CatalogRepository,
+    {} as AuditService,
+  )
 
 test('categoryTree nests children and builds paths in repository order', async () => {
   const { items } = await serviceOf([

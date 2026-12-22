@@ -50,6 +50,7 @@ pnpm format
 - DTO dùng class-validator kèm `@ApiProperty`. `ValidationPipe` đang chặn trường lạ. Response khai báo `select` rõ ràng, không trả kiểu Prisma ra ngoài.
 - Web đọc dữ liệu ở Server Component, ghi qua Server Action, rồi `revalidatePath`. Component client không import `lib/api/client`.
 - Model Prisma mới: PascalCase số ít, `@@map` sang bảng snake_case số nhiều, `@map` cho cột. CHECK viết tay trong `migration.sql`. Không sửa migration đã commit.
+- Thao tác quản trị đổi dữ liệu (danh mục, giá, tồn, quyền) ghi `AuditService.record()` trong cùng `tx`. Bảng `audit_logs` chỉ thêm, trigger chặn UPDATE và DELETE. Sửa hoặc xóa bản ghi có `version` đọc `@IfMatchVersion()` (thiếu là 428, cũ là 412) và trả `ETag`.
 - Tiền là VND nguyên đồng. Backend quyết định giá. Trừ hoặc giữ kho bằng `UPDATE` có điều kiện qua `tx.$executeRaw` và kiểm tra số dòng, không đọc rồi ghi. Thao tác nhiều module dùng chung một `tx` và khóa theo thứ tự ở `docs/07-giao-dich.md`.
 - Prettier: không chấm phẩy, nháy đơn, 100 ký tự, LF (`.gitattributes` ép LF cả trên Windows). UI tiếng Việt.
 

@@ -679,3 +679,42 @@ form [role='alert'] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.admin-shell {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  padding-top: 24px;
+}
+.admin-nav {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.category-list {
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.category-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.field select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+}
+@media (max-width: 640px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+}
