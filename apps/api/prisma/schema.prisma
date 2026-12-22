@@ -151,3 +151,101 @@ model StockMovement {
   @@index([skuId, occurredAt(sort: Desc), id(sort: Desc)])
   @@map("stock_movements")
 }
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
+}
+
+enum AuthTokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model Permission {
+  code        String           @id @db.VarChar(60)
+  description String           @db.VarChar(200)
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  code        String           @unique @db.VarChar(40)
+  name        String           @db.VarChar(80)
+  permissions RolePermission[]
+  accounts    Account[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId         String     @map("role_id") @db.Uuid
+  permissionCode String     @map("permission_code") @db.VarChar(60)
+  role           Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleId, permissionCode])
+  @@map("role_permissions")
+}
+
+model Account {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique @db.VarChar(254)
+  passwordHash    String?          @map("password_hash") @db.VarChar(255)
+  emailVerifiedAt DateTime?        @map("email_verified_at")
+  status          AccountStatus    @default(ACTIVE)
+  roleId          String?          @map("role_id") @db.Uuid
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at")
+  role            Role?            @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  tokens          AuthToken[]
+  profile         CustomerProfile?
+  addresses       Address[]
+
+  @@index([roleId])
+  @@map("accounts")
+}
+
+model AuthToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  accountId String           @map("account_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime         @map("expires_at")
+  usedAt    DateTime?        @map("used_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+  account   Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, purpose])
+  @@map("auth_tokens")
+}
+
+model CustomerProfile {
+  accountId String   @id @map("account_id") @db.Uuid
+  fullName  String?  @map("full_name") @db.VarChar(100)
+  phone     String?  @db.VarChar(15)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@map("customer_profiles")
+}
+
+model Address {
+  id           String   @id @default(uuid()) @db.Uuid
+  accountId    String   @map("account_id") @db.Uuid
+  fullName     String   @map("full_name") @db.VarChar(100)
+  phone        String   @db.VarChar(15)
+  provinceCode String   @map("province_code") @db.VarChar(10)
+  wardCode     String   @map("ward_code") @db.VarChar(10)
+  streetLine   String   @map("street_line") @db.VarChar(255)
+  isDefault    Boolean  @default(false) @map("is_default")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId], where: raw("is_default"), map: "addresses_one_default_key")
+  @@index([accountId, createdAt])
+  @@map("addresses")
+}

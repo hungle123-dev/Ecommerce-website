@@ -589,3 +589,82 @@ form [role='alert'] {
     padding: 12px 0;
   }
 }
+
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.auth-form {
+  width: min(420px, 100%);
+  margin: 40px auto;
+  display: grid;
+  gap: 14px;
+}
+.form-grid {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+}
+.field input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: white;
+}
+.field-error,
+.form-error {
+  color: #c0362c;
+}
+.form-ok {
+  color: #18794e;
+}
+.checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.account-page {
+  display: grid;
+  gap: 8px;
+  padding: 24px 0;
+}
+.address-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.address-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.address-actions {
+  display: flex;
+  gap: 8px;
+}
+.badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eeeaff;
+  color: var(--accent);
+  font-size: 12px;
+}

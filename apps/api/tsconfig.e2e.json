@@ -6,5 +6,5 @@
     "outDir": "dist-e2e",
     "declaration": false
   },
-  "include": ["src/**/*.ts", "test/e2e/**/*.ts"]
+  "include": ["src/**/*.ts", "prisma/seeds/**/*.ts", "test/e2e/**/*.ts"]
 }

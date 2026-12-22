@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-export function Header({ nav }: { nav: ReactNode }) {
+export function Header({ nav, account }: { nav: ReactNode; account: ReactNode }) {
   return (
     <header>
       <div className="wrap flex items-center justify-between">
@@ -15,6 +15,7 @@ export function Header({ nav }: { nav: ReactNode }) {
           </Link>
           {nav}
         </div>
+        {account}
       </div>
     </header>
   )

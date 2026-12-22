@@ -6,6 +6,7 @@ import { ApiProblemResponses } from '../../common/errors/api-problem-response.de
 import { ERROR_CODES } from '../../common/errors/error-codes'
 import { log } from '../../common/logging/logger'
 import { PrismaService } from '../database/prisma.service'
+import { RedisService } from '../redis/redis.service'
 
 const statusSchema = (value: string) => ({
   type: 'object',
@@ -16,7 +17,10 @@ const statusSchema = (value: string) => ({
 @ApiTags('Health')
 @Controller('health')
 export class HealthController {
-  constructor(private readonly db: PrismaService) {}
+  constructor(
+    private readonly db: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
 
   /** Liveness: tiến trình còn chạy, không chạm hạ tầng */
   @Get()
@@ -25,7 +29,7 @@ export class HealthController {
     return { status: 'ok' }
   }
 
-  /** Readiness: sẵn sàng nhận request khi PostgreSQL trả lời được */
+  /** Readiness: sẵn sàng nhận request khi PostgreSQL và Redis đều trả lời được */
   @Get('ready')
   @ApiOkResponse({ schema: statusSchema('ready') })
   @ApiProblemResponses(503)
@@ -42,6 +46,14 @@ export class HealthController {
           cause: error,
         },
       )
+    }
+    try {
+      await this.redis.check()
+    } catch (error) {
+      log('warn', 'readiness_failed', { dependency: 'redis', error: String(error) })
+      throw new ApiException(503, ERROR_CODES.DEPENDENCY_UNAVAILABLE, 'Redis chưa sẵn sàng.', {
+        cause: error,
+      })
     }
     return { status: 'ready' }
   }

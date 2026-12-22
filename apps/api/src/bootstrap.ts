@@ -2,6 +2,7 @@ import 'reflect-metadata'
 
 import { ValidationPipe } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
+import type { NestExpressApplication } from '@nestjs/platform-express'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
 
 import { AppModule } from './app.module'
@@ -11,7 +12,9 @@ import { requestLoggingMiddleware } from './common/logging/request-logging.middl
 import { requestIdMiddleware } from './common/request-context/request-id.middleware'
 
 export async function createApp() {
-  const app = await NestFactory.create(AppModule)
+  const app = await NestFactory.create<NestExpressApplication>(AppModule)
+  // Chỉ tin X-Forwarded-For từ proxy chạy cùng máy (Next.js, Nginx) để lấy IP thật cho rate limit
+  app.set('trust proxy', 'loopback')
   app.setGlobalPrefix('api/v1')
   // Request ID phải đứng trước mọi thứ để cả lỗi và 404 đều có header
   app.use(requestIdMiddleware, requestLoggingMiddleware)
