@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"dist/**/*.spec.js\"",
     "test:integration": "node --import tsx --test \"test/integration/**/*.spec.ts\"",
+    "test:e2e": "tsc -p tsconfig.e2e.json && node --test \"dist-e2e/test/e2e/*.e2e-spec.js\"",
     "openapi": "node dist/openapi.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",

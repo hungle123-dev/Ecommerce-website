@@ -12,6 +12,18 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   async onModuleInit() {
     await this.$connect()
   }
+  /** Kiểm tra kết nối bằng SELECT 1, quá thời hạn thì báo lỗi để readiness không treo */
+  async ping(timeoutMs = 2000): Promise<void> {
+    let timer: NodeJS.Timeout | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Database ping timed out')), timeoutMs)
+    })
+    try {
+      await Promise.race([this.$queryRaw`SELECT 1`, timeout])
+    } finally {
+      clearTimeout(timer)
+    }
+  }
   async onModuleDestroy() {
     await this.$disconnect()
   }

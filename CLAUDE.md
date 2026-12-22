@@ -24,6 +24,7 @@ pnpm dev                # web 127.0.0.1:3100, API 127.0.0.1:3101, Swagger /docs
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm format:check      # CI chạy bước này, sửa bằng pnpm format
 pnpm api:generate       # sau mọi thay đổi DTO hoặc endpoint
+pnpm --filter @repo/api test:e2e   # hợp đồng HTTP của API, cần PostgreSQL, tự chọn cổng ngẫu nhiên
 pnpm build && pnpm test:e2e   # Playwright, cần PostgreSQL chạy và cổng 3100, 3101 trống
 pnpm --filter @repo/api test:integration   # test trên PostgreSQL thật, cần pnpm db:up
 pnpm format
@@ -37,7 +38,7 @@ pnpm format
 ## Cấu trúc
 
 - `apps/api/src/modules/<tên>/`: module phẳng gồm `dto/`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`, `<tên>.module.ts`, `<tên>.service.spec.ts`. Chỉ thêm `domain/`, `use-cases/`, `jobs/` khi nghiệp vụ cần. `users` là module mẫu, gỡ khi có module nghiệp vụ đầu tiên.
-- `apps/api/src/infrastructure/`: kết nối hạ tầng (`database/` có `PrismaService`). `common/`: cơ chế HTTP dùng chung. `config/env.ts`: kiểm tra biến môi trường bằng Zod.
+- `apps/api/src/infrastructure/`: kết nối hạ tầng (`database/` có `PrismaService`). `common/`: cơ chế HTTP dùng chung (`errors/`, `logging/`, `request-context/`). `infrastructure/health/`: liveness và readiness. `config/env.ts`: kiểm tra biến môi trường bằng Zod.
 - `apps/web/src/app/`: chỉ định tuyến. `features/<tên>/`: `api/get-*.ts` để đọc, `api/actions.ts` cho Server Actions, `components/`, `views/`, `schemas/`. `lib/api/client.ts` có `server-only`.
 - `packages/api-client`: `openapi.json` và `src/schema.ts` sinh tự động, không sửa tay. `packages/shared`: hằng số và hàm thuần dùng cả hai phía, không chứa env, Prisma hay NestJS.
 
@@ -50,6 +51,14 @@ pnpm format
 - Tiền là VND nguyên đồng. Backend quyết định giá. Trừ hoặc giữ kho bằng `UPDATE` có điều kiện qua `tx.$executeRaw` và kiểm tra số dòng, không đọc rồi ghi. Thao tác nhiều module dùng chung một `tx` và khóa theo thứ tự ở `docs/07-giao-dich.md`.
 - Prettier: không chấm phẩy, nháy đơn, 100 ký tự, LF (`.gitattributes` ép LF cả trên Windows). UI tiếng Việt.
 
+## Hợp đồng lỗi và request ID
+
+- Mọi lỗi trả `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`, `instance`, `code` ổn định, `requestId`, và `errors[{ field, message }]` với lỗi input. Bộ lọc toàn cục ở `common/errors/`. Không lộ stack, SQL, token. Lỗi lạ thành 500 `INTERNAL_ERROR`, chi tiết chỉ vào log.
+- Service ném `ApiException(status, code, detail?)`, không ném `HttpException` của Nest. Mã mặc định theo mã HTTP ở `common/errors/error-codes.ts`, mã riêng của nghiệp vụ (vd `EMAIL_ALREADY_USED`) viết hoa, ổn định, web đọc `code` thay vì đoán theo mã HTTP.
+- Controller khai báo response lỗi bằng `@ApiProblemResponses(400, 404, ...)`, rồi chạy `pnpm api:generate`.
+- Mọi response có header `X-Request-Id` (nhận từ client nếu hợp lệ, ngược lại sinh UUID). `currentRequestId()` lấy ID từ `AsyncLocalStorage`, không truyền tay. Log là một dòng JSON mỗi request qua `log()` ở `common/logging/`, tự che `password`, `token`, `authorization`, `cookie`.
+- `GET /api/v1/health` là liveness, `GET /api/v1/health/ready` kiểm tra PostgreSQL (503 `DEPENDENCY_UNAVAILABLE` khi lỗi).
+
 ## Lint ép kiến trúc
 
 Cấu hình chung ở `packages/eslint-config/index.js` (`base(import.meta.dirname)`), luật ranh giới ở `eslint.config.mjs` của từng app. Gặp lỗi lint thì sửa code cho đúng ranh giới, không tắt luật. Nếu một luật thật sự sai, sửa cấu hình và ghi lý do.
@@ -58,9 +67,9 @@ Cấu hình chung ở `packages/eslint-config/index.js` (`base(import.meta.dirna
 - Import tự sắp xếp (`simple-import-sort`), chạy `pnpm --filter <app> exec eslint src --fix`. Tên file và thư mục kebab-case, `app/` của web theo quy ước App Router.
 - API (`eslint-plugin-boundaries`, kiểm tra cả import trong cùng module):
   - controller → service, use case, dto của module mình
-  - service → repository, domain, dto của module mình, service của module khác
+  - service → repository, domain, dto của module mình, service của module khác, `common` (ném `ApiException`, lấy request ID)
   - use case → như service, thêm `infrastructure`
-  - repository → domain, dto, `infrastructure`, Prisma Client
+  - repository → domain, dto, `infrastructure`, Prisma Client. Repository và domain không import `common`
   - dto → dto, domain. domain → domain, không import NestJS, Prisma, class-validator
   - `*.module.ts` nối mọi thứ trong module, module khác và `infrastructure`. `common` và `config` không import module
 - Web: `app → features → components → lib`, tính năng không import lẫn nhau. Thứ dùng chung đưa xuống `components/` hoặc `lib/`.
@@ -70,6 +79,7 @@ Cấu hình chung ở `packages/eslint-config/index.js` (`base(import.meta.dirna
 
 - Unit: `node:test` trong `*.spec.ts` cạnh file, chạy trên `dist/` với `node --test "dist/**/*.spec.js"`.
 - Tích hợp: `apps/api/test/integration/*.spec.ts` chạy bằng `tsx` (`test:integration`), mỗi lần tự tạo database tạm từ `DATABASE_URL`, chạy `prisma migrate deploy` từ DB trống rồi xóa. Phủ CHECK, unique và seed. Migration có CHECK viết tay thì thêm ca test cho từng CHECK.
+- Hợp đồng HTTP của API: `apps/api/test/e2e/*.e2e-spec.ts`, `pnpm --filter @repo/api test:e2e` biên dịch bằng `tsc` (tsx không giữ metadata decorator nên không chạy được Nest) ra `dist-e2e/`, dựng app bằng `createApp()` trên cổng ngẫu nhiên, gọi bằng `fetch`, dùng `DATABASE_URL` hiện tại. CI chạy sau `pnpm build`.
 - API và trình duyệt: Playwright trong `tests/`, dùng email ngẫu nhiên và dọn dữ liệu trong `finally`.
 - Không báo xong khi chưa chạy lint, typecheck, test và build. Nói rõ bước nào chưa chạy.
 
