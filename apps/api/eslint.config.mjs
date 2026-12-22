@@ -65,7 +65,9 @@ export default [
             },
             {
               from: { element: { type: 'infrastructure' } },
-              allow: { to: { element: { type: ['infrastructure', 'config', 'generated'] } } },
+              allow: {
+                to: { element: { type: ['infrastructure', 'common', 'config', 'generated'] } },
+              },
             },
             // Nest module nối các lớp trong module mình, module khác và hạ tầng
             {
@@ -95,18 +97,19 @@ export default [
                 to: [
                   inModule('repository', 'domain', 'dto'),
                   { element: { type: 'module' }, file: { categories: 'service' } },
-                  { element: { type: ['infrastructure', 'generated', 'config'] } },
+                  { element: { type: ['infrastructure', 'common', 'generated', 'config'] } },
                 ],
               },
             },
-            // Service: quy tắc nghiệp vụ, dùng repository của module mình và service module khác
+            // Service: quy tắc nghiệp vụ, dùng repository của module mình, service module khác và common
+            // (ném ApiException, lấy request ID). Repository và domain không được import common.
             {
               from: { file: { categories: 'service' } },
               allow: {
                 to: [
                   inModule('repository', 'domain', 'dto'),
                   { element: { type: 'module' }, file: { categories: 'service' } },
-                  { element: { type: ['generated', 'config'] } },
+                  { element: { type: ['common', 'generated', 'config'] } },
                 ],
               },
             },
@@ -125,7 +128,7 @@ export default [
               allow: {
                 to: [
                   inModule('service', 'use-case', 'domain'),
-                  { element: { type: 'infrastructure' } },
+                  { element: { type: ['infrastructure', 'common'] } },
                 ],
               },
             },
