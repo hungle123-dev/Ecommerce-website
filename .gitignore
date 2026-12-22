@@ -21,3 +21,6 @@ next-env.d.ts
 /report.html
 /report/
 dist-e2e/
+
+# Claude Code worktrees và cài đặt cục bộ
+.claude/
