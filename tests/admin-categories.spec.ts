@@ -1,16 +1,12 @@
 import { expect, type Page, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
-const api = 'http://127.0.0.1:3101/api/v1'
-// Tài khoản do `pnpm --filter @repo/api admin:create` tạo từ apps/api/.env
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'admin@strideshop.local'
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'doi-mat-khau-nay'
+import { API, loginAsAdmin } from './support/admin'
 
-async function loginAsAdmin(page: Page) {
-  await page.goto('/login?next=/admin/categories')
-  await page.getByLabel('Email').fill(ADMIN_EMAIL)
-  await page.getByLabel('Mật khẩu').fill(ADMIN_PASSWORD)
-  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+const api = API
+
+async function loginAsAdminToCategories(page: Page) {
+  await loginAsAdmin(page, '/admin/categories')
   await expect(page.getByRole('heading', { name: 'Danh mục', exact: true })).toBeVisible()
 }
 
@@ -40,7 +36,7 @@ for (const width of [1366, 390]) {
     await page.setViewportSize({ width, height: 900 })
     const slug = 'pw-' + randomUUID().slice(0, 8)
     const name = 'PW ' + slug
-    await loginAsAdmin(page)
+    await loginAsAdminToCategories(page)
     try {
       const create = page.locator('form', {
         has: page.getByRole('heading', { name: 'Thêm danh mục' }),

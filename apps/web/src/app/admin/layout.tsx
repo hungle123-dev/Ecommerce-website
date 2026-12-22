@@ -12,6 +12,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="admin-shell">
       <nav aria-label="Quản trị" className="admin-nav">
         <Link href="/admin/categories">Danh mục</Link>
+        <Link href="/admin/products">Sản phẩm</Link>
       </nav>
       <div>{children}</div>
     </div>
