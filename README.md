@@ -21,10 +21,11 @@ Nếu PowerShell chặn tệp `pnpm.ps1`, dùng `pnpm.cmd` thay cho `pnpm` trong
 | API thành viên | [http://127.0.0.1:3101/api/v1/users](http://127.0.0.1:3101/api/v1/users)   |
 | Kiểm tra API   | [http://127.0.0.1:3101/api/v1/health](http://127.0.0.1:3101/api/v1/health) |
 | PostgreSQL     | `127.0.0.1:5454`                                                           |
+| Redis          | `127.0.0.1:6390`                                                           |
 
-`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp 12 bản ghi mẫu. Lệnh giữ nguyên tệp `.env` đã có và bỏ qua email đã tồn tại. Chỉ chạy trên database phát triển. Docker Compose chỉ chạy PostgreSQL. FE và BE chạy bằng Node.js trên máy.
+`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL và Redis bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp dữ liệu mẫu (12 thành viên, danh mục, bộ sưu tập, Velocity 01 cùng áo, mũ và tồn kho). Lệnh giữ nguyên tệp `.env` đã có, chạy lại không tạo bản ghi trùng và không ghi đè số tồn đã đổi. Chỉ chạy trên database phát triển. Docker Compose chỉ chạy PostgreSQL và Redis (API chưa kết nối Redis). FE và BE chạy bằng Node.js trên máy.
 
-Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng PostgreSQL và giữ volume dữ liệu. Lần sau dùng `pnpm db:up` rồi `pnpm dev`.
+Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng PostgreSQL, Redis và giữ volume dữ liệu. Lần sau dùng `pnpm db:up` rồi `pnpm dev`.
 
 ## Vị trí mã nguồn
 
@@ -44,17 +45,18 @@ Cách thêm module nghiệp vụ và quy ước source nằm ở `docs/12-monore
 
 ## Các lệnh thường dùng
 
-| Lệnh                            | Tác dụng                                                                        |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm env:init`                 | Tạo `apps/api/.env` và `apps/web/.env` từ tệp mẫu nếu thiếu                     |
-| `pnpm db:generate`              | Sinh Prisma Client sau khi thay đổi schema                                      |
-| `pnpm db:migrate`               | Áp dụng các migration trong repository                                          |
-| `pnpm db:seed`                  | Thêm dữ liệu mẫu còn thiếu                                                      |
-| `pnpm api:generate`             | Biên dịch API và sinh lại OpenAPI, types, client khi DTO hoặc endpoint thay đổi |
-| `pnpm format`                   | Định dạng mã nguồn với Prettier                                                 |
-| `pnpm lint` và `pnpm typecheck` | Kiểm tra ESLint và TypeScript                                                   |
-| `pnpm test`                     | Chạy unit test với Node test runner                                             |
-| `pnpm build`                    | Build các package và hai ứng dụng                                               |
+| Lệnh                                       | Tác dụng                                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `pnpm env:init`                            | Tạo `apps/api/.env` và `apps/web/.env` từ tệp mẫu nếu thiếu                     |
+| `pnpm db:generate`                         | Sinh Prisma Client sau khi thay đổi schema                                      |
+| `pnpm db:migrate`                          | Áp dụng các migration trong repository                                          |
+| `pnpm db:seed`                             | Thêm dữ liệu mẫu còn thiếu                                                      |
+| `pnpm api:generate`                        | Biên dịch API và sinh lại OpenAPI, types, client khi DTO hoặc endpoint thay đổi |
+| `pnpm format`                              | Định dạng mã nguồn với Prettier                                                 |
+| `pnpm lint` và `pnpm typecheck`            | Kiểm tra ESLint và TypeScript                                                   |
+| `pnpm test`                                | Chạy unit test với Node test runner                                             |
+| `pnpm build`                               | Build các package và hai ứng dụng                                               |
+| `pnpm --filter @repo/api test:integration` | Test ràng buộc và seed trên PostgreSQL thật, tự tạo rồi xóa database tạm        |
 
 Khi chỉnh sửa `packages/shared`, chạy lại `pnpm dev` để biên dịch dependency. Với thay đổi API, commit cả `packages/api-client/openapi.json` và `packages/api-client/src/schema.ts`. CI kiểm tra hai tệp này có khớp với backend hay không.
 
