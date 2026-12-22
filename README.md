@@ -40,7 +40,7 @@ Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng Postgr
 | [packages/typescript-config](packages/typescript-config) và [packages/eslint-config](packages/eslint-config) | Cấu hình chung                                    |
 | [tests](tests)                                                                                               | Playwright cho API và trình duyệt                 |
 
-Xem [cách thêm nghiệp vụ](docs/architecture.md) để phát triển module tiếp theo.
+Cách thêm module nghiệp vụ và quy ước source nằm ở `docs/12-monorepo.md` đến `docs/15-tich-hop-kiem-thu.md` (thư mục `docs/` chỉ giữ ở máy).
 
 ## Các lệnh thường dùng
 
