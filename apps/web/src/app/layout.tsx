@@ -4,6 +4,8 @@ import './globals.css'
 import type { Metadata } from 'next'
 
 import { Header } from '@/components/layouts/header'
+import { getCurrentAccount } from '@/features/auth/api/get-current-account'
+import { AccountMenu } from '@/features/auth/components/account-menu'
 import { getCategoryTree } from '@/features/catalog/api/get-category-tree'
 import { CategoryNav } from '@/features/catalog/components/category-nav'
 
@@ -17,11 +19,17 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Menu lỗi không được làm sập cả trang, nên chỉ hiện ghi chú thay cho menu
-  const categories = await getCategoryTree().catch(() => null)
+  const [categories, account] = await Promise.all([
+    getCategoryTree().catch(() => null),
+    getCurrentAccount().catch(() => null),
+  ])
   return (
     <html lang="vi">
       <body>
-        <Header nav={<CategoryNav items={categories} />} />
+        <Header
+          nav={<CategoryNav items={categories} />}
+          account={<AccountMenu account={account} />}
+        />
         <main className="wrap">{children}</main>
         <footer className="wrap site-footer">© StrideShop</footer>
       </body>

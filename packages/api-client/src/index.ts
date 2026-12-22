@@ -5,6 +5,10 @@ import type { components, paths } from './schema'
 export type { components, paths }
 export type ApiClient = Client<paths>
 export type CategoryNode = components['schemas']['CategoryNodeDto']
+export type Account = components['schemas']['AccountDto']
+export type Profile = components['schemas']['ProfileDto']
+export type Address = components['schemas']['AddressDto']
+export type Problem = components['schemas']['ProblemDto']
 
-export const createApiClient = (baseUrl: string): ApiClient =>
-  createClient<paths>({ baseUrl, cache: 'no-store' })
+export const createApiClient = (baseUrl: string, headers?: Record<string, string>): ApiClient =>
+  createClient<paths>({ baseUrl, cache: 'no-store', headers })

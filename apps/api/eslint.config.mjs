@@ -76,7 +76,8 @@ export default [
                 to: [
                   { element: { type: 'module', ...sameModule } },
                   { element: { type: 'module' }, file: { categories: 'nest-module' } },
-                  { element: { type: 'infrastructure' } },
+                  // common: module đăng ký guard toàn cục (APP_GUARD) và cung cấp cổng cho common/auth
+                  { element: { type: ['infrastructure', 'common'] } },
                 ],
               },
             },
@@ -141,6 +142,8 @@ export default [
               allow: {
                 to: [
                   { element: { type: 'module', ...sameModule } },
+                  // Service của module khác: để dựng stub cho phụ thuộc của service đang test
+                  { element: { type: 'module' }, file: { categories: 'service' } },
                   { element: { type: ['generated', 'infrastructure', 'config', 'common'] } },
                 ],
               },

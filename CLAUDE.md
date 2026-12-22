@@ -19,19 +19,21 @@ Khi đổi cấu trúc source, công cụ hay lệnh, sửa luôn chương 12–
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL và Redis, prisma generate, migrate, seed
+pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL, Redis, Mailpit, build @repo/shared, prisma generate, migrate, seed
 pnpm dev                # web 127.0.0.1:3100, API 127.0.0.1:3101, Swagger /docs
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm format:check      # CI chạy bước này, sửa bằng pnpm format
 pnpm api:generate       # sau mọi thay đổi DTO hoặc endpoint
-pnpm --filter @repo/api test:e2e   # hợp đồng HTTP của API, cần PostgreSQL, tự chọn cổng ngẫu nhiên
-pnpm build && pnpm test:e2e   # Playwright, cần PostgreSQL chạy và cổng 3100, 3101 trống
+pnpm --filter @repo/api test:e2e   # hợp đồng HTTP của API, cần PostgreSQL và Redis, tự chọn cổng ngẫu nhiên
+pnpm --filter @repo/api admin:create   # tạo quản trị đầu tiên từ ADMIN_EMAIL, ADMIN_PASSWORD
+pnpm build && pnpm test:e2e   # Playwright, cần pnpm db:up và cổng 3100, 3101 trống
 pnpm --filter @repo/api test:integration   # test trên PostgreSQL thật, cần pnpm db:up
 pnpm format
 ```
 
 - Migration mới: `pnpm --filter @repo/api exec prisma migrate dev --create-only --name <tên>`, đọc `migration.sql`, rồi `prisma migrate dev` và `pnpm db:generate`.
-- PostgreSQL local ở cổng 5454, Redis ở 6390 (`pnpm db:up`, `pnpm db:down`). API chưa nối Redis, `REDIS_URL` có trong `.env.example` cho M11.
+- PostgreSQL local ở cổng 5454, Redis ở 6390, Mailpit SMTP 1054 và giao diện http://127.0.0.1:8054 (`pnpm db:up`, `pnpm db:down`). Redis giữ phiên và bộ đếm rate limit.
+- Xác thực: cookie `strideshop_session` HttpOnly, SameSite=Lax, Redis chỉ lưu bản băm token. Route cần đăng nhập gắn `@Authenticated()` (thêm mã quyền trong `PERMISSIONS` của `@repo/shared` để đòi quyền), lấy người gọi bằng `@CurrentPrincipal()`, không lấy account ID từ input. Request thay đổi dữ liệu có `Origin` lạ bị chặn (`WEB_ORIGINS`). Web gọi API có phiên bằng `getApi()`, Server Action đăng nhập chép cookie bằng `applySessionCookie()`.
 - Seed tách theo module ở `apps/api/prisma/seeds/*.seed.ts`, gọi từ `prisma/seed.ts`. Dùng ID cố định và `skipDuplicates`, tồn đầu kỳ nhập bằng `StockMovement` có `operation_ref` `seed:<mã SKU>`, nên chạy lại không ghi đè tồn đã đổi. API prefix `/api/v1`.
 - Trên Windows, nếu PowerShell chặn `pnpm.ps1` thì dùng `pnpm.cmd`.
 

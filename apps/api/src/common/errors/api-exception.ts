@@ -12,6 +12,8 @@ export interface ApiExceptionOptions {
   errors?: FieldError[]
   /** Nguyên nhân gốc, chỉ ghi vào log, không bao giờ trả cho client */
   cause?: unknown
+  /** Header gửi kèm, ví dụ Retry-After cho 429 */
+  headers?: Record<string, string>
 }
 
 /**
@@ -22,6 +24,7 @@ export class ApiException extends HttpException {
   readonly code: string
   readonly detail: string
   readonly errors?: FieldError[]
+  readonly headers?: Record<string, string>
 
   constructor(status: number, code: string, detail?: string, options: ApiExceptionOptions = {}) {
     const message = detail ?? defaultDetailFor(status)
@@ -29,5 +32,6 @@ export class ApiException extends HttpException {
     this.code = code
     this.detail = message
     this.errors = options.errors
+    this.headers = options.headers
   }
 }
