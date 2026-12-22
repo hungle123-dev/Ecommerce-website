@@ -12,6 +12,6 @@ export default defineConfig({
       url: 'http://127.0.0.1:3101/api/v1/health',
       timeout: 60000,
     },
-    { command: 'pnpm --filter @repo/web start', url: web + '/users', timeout: 60000 },
+    { command: 'pnpm --filter @repo/web start', url: web + '/', timeout: 60000 },
   ],
 })

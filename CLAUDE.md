@@ -37,7 +37,7 @@ pnpm format
 
 ## Cấu trúc
 
-- `apps/api/src/modules/<tên>/`: module phẳng gồm `dto/`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`, `<tên>.module.ts`, `<tên>.service.spec.ts`. Chỉ thêm `domain/`, `use-cases/`, `jobs/` khi nghiệp vụ cần. `users` là module mẫu, gỡ khi có module nghiệp vụ đầu tiên.
+- `apps/api/src/modules/<tên>/`: module phẳng gồm `dto/`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`, `<tên>.module.ts`, `<tên>.service.spec.ts`. Chỉ thêm `domain/`, `use-cases/`, `jobs/` khi nghiệp vụ cần. `catalog` là module mẫu cho khuôn này.
 - `apps/api/src/infrastructure/`: kết nối hạ tầng (`database/` có `PrismaService`). `common/`: cơ chế HTTP dùng chung (`errors/`, `logging/`, `request-context/`). `infrastructure/health/`: liveness và readiness. `config/env.ts`: kiểm tra biến môi trường bằng Zod.
 - `apps/web/src/app/`: chỉ định tuyến. `features/<tên>/`: `api/get-*.ts` để đọc, `api/actions.ts` cho Server Actions, `components/`, `views/`, `schemas/`. `lib/api/client.ts` có `server-only`.
 - `packages/api-client`: `openapi.json` và `src/schema.ts` sinh tự động, không sửa tay. `packages/shared`: hằng số và hàm thuần dùng cả hai phía, không chứa env, Prisma hay NestJS.

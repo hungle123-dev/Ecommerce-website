@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, test } from 'node:test'
 
-import { UsersService } from '../../src/modules/users/users.service'
+import { CatalogService } from '../../src/modules/catalog/catalog.service'
 import { startServer, type TestServer } from './support'
 
 let server: TestServer
@@ -16,18 +16,6 @@ after(async () => {
 })
 
 const api = (path: string, init?: RequestInit) => fetch(server.url + '/api/v1' + path, init)
-const json = (body: unknown): RequestInit => ({
-  method: 'POST',
-  headers: { 'content-type': 'application/json' },
-  body: JSON.stringify(body),
-})
-const newUser = () => ({
-  name: 'E2E Contract',
-  email: randomUUID() + '@example.com',
-  role: 'MEMBER',
-  active: true,
-})
-
 async function problemOf(response: Response, status: number, code: string) {
   assert.equal(response.status, status)
   assert.match(response.headers.get('content-type') ?? '', /^application\/problem\+json/)
@@ -43,28 +31,9 @@ async function problemOf(response: Response, status: number, code: string) {
   return body
 }
 
-test('invalid body returns 400 VALIDATION_FAILED with per-field errors', async () => {
-  const body = await problemOf(
-    await api('/users', json({ ...newUser(), email: 'invalid' })),
-    400,
-    'VALIDATION_FAILED',
-  )
-  assert.deepEqual(body.errors, [{ field: 'email', message: 'email must be an email' }])
-})
-
-test('unknown properties are rejected with a field error', async () => {
-  const body = await problemOf(
-    await api('/users', json({ ...newUser(), extra: true })),
-    400,
-    'VALIDATION_FAILED',
-  )
-  const errors = body.errors as Array<{ field: string }>
-  assert.ok(errors.some((error) => error.field === 'extra'))
-})
-
-test('malformed JSON and malformed ids are 400 problems', async () => {
+test('malformed JSON is a 400 VALIDATION_FAILED problem', async () => {
   await problemOf(
-    await api('/users', {
+    await api('/categories/tree', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{not json',
@@ -72,27 +41,22 @@ test('malformed JSON and malformed ids are 400 problems', async () => {
     400,
     'VALIDATION_FAILED',
   )
-  await problemOf(await api('/users/not-a-uuid'), 400, 'VALIDATION_FAILED')
 })
 
-test('unknown user id returns 404 NOT_FOUND', async () => {
-  await problemOf(await api('/users/' + randomUUID()), 404, 'NOT_FOUND')
-})
-
-test('duplicate email returns 409 EMAIL_ALREADY_USED', async () => {
-  const user = newUser()
-  const created = await api('/users', json(user))
-  assert.equal(created.status, 201)
-  const { id } = (await created.json()) as { id: string }
-  try {
-    await problemOf(
-      await api('/users', json({ ...user, email: user.email.toUpperCase() })),
-      409,
-      'EMAIL_ALREADY_USED',
-    )
-  } finally {
-    assert.equal((await api('/users/' + id, { method: 'DELETE' })).status, 204)
+test('category tree is public and returns nested visible categories', async () => {
+  const response = await api('/categories/tree')
+  assert.equal(response.status, 200)
+  assert.match(response.headers.get('content-type') ?? '', /^application\/json/)
+  const body = (await response.json()) as { items: Array<{ path: string; children: unknown[] }> }
+  assert.ok(Array.isArray(body.items))
+  for (const node of body.items) {
+    assert.equal(typeof node.path, 'string')
+    assert.ok(Array.isArray(node.children))
   }
+})
+
+test('unknown category route returns 404 NOT_FOUND', async () => {
+  await problemOf(await api('/categories/' + randomUUID()), 404, 'NOT_FOUND')
 })
 
 test('unknown route returns a 404 problem with a request id', async () => {
@@ -102,7 +66,13 @@ test('unknown route returns a 404 problem with a request id', async () => {
 })
 
 test('every response carries X-Request-Id, success and failure alike', async () => {
-  for (const path of ['/health', '/health/ready', '/users', '/users/' + randomUUID(), '/nope']) {
+  for (const path of [
+    '/health',
+    '/health/ready',
+    '/categories/tree',
+    '/categories/' + randomUUID(),
+    '/nope',
+  ]) {
     const id = (await api(path)).headers.get('x-request-id')
     assert.match(id ?? '', UUID, path)
   }
@@ -110,7 +80,7 @@ test('every response carries X-Request-Id, success and failure alike', async () 
 
 test('a valid client request id is echoed and a bad one is replaced', async () => {
   const sent = 'client-req-' + randomUUID()
-  const echoed = await api('/users/' + randomUUID(), { headers: { 'X-Request-Id': sent } })
+  const echoed = await api('/categories/' + randomUUID(), { headers: { 'X-Request-Id': sent } })
   assert.equal(echoed.headers.get('x-request-id'), sent)
   assert.equal(((await echoed.json()) as { requestId: string }).requestId, sent)
 
@@ -125,7 +95,7 @@ test('a valid client request id is echoed and a bad one is replaced', async () =
 
 test('the same request id appears in the response and the structured log', async () => {
   const sent = 'trace-' + randomUUID()
-  await api('/users/' + randomUUID(), { headers: { 'X-Request-Id': sent } })
+  await api('/categories/' + randomUUID(), { headers: { 'X-Request-Id': sent } })
   await new Promise((resolve) => setImmediate(resolve))
   const entry = server.logs.find(
     (line) => line.requestId === sent && line.message === 'http_request',
@@ -137,13 +107,13 @@ test('the same request id appears in the response and the structured log', async
 })
 
 test('unexpected errors become a generic 500 and the details stay in the log', async () => {
-  const users = server.app.get(UsersService)
-  const original = users.list.bind(users)
-  users.list = () => {
+  const catalog = server.app.get(CatalogService)
+  const original = catalog.categoryTree.bind(catalog)
+  catalog.categoryTree = () => {
     throw new Error('select * from "users" failed: password authentication for db-admin')
   }
   try {
-    const response = await api('/users')
+    const response = await api('/categories/tree')
     const body = await problemOf(response, 500, 'INTERNAL_ERROR')
     assert.doesNotMatch(JSON.stringify(body), /select|password|db-admin|stack/i)
     const requestId = response.headers.get('x-request-id')
@@ -154,7 +124,7 @@ test('unexpected errors become a generic 500 and the details stay in the log', a
     assert.match(JSON.stringify(failure), /select \* from/)
     assert.match(JSON.stringify(failure.error), /stack/)
   } finally {
-    users.list = original
+    catalog.categoryTree = original
   }
 })
 
