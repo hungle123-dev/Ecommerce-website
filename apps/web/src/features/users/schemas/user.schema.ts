@@ -1,5 +1,5 @@
+import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, NAME_MIN_LENGTH, USER_ROLES } from '@repo/shared'
 import { z } from 'zod'
-import { NAME_MIN_LENGTH, NAME_MAX_LENGTH, EMAIL_MAX_LENGTH, USER_ROLES } from '@repo/shared'
 export const userSchema = z.object({
   name: z
     .string()

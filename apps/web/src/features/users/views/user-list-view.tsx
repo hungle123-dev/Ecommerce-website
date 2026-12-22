@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
+import type { User } from '@repo/api-client'
+import { USER_ROLES } from '@repo/shared'
 import {
   CheckCircle2,
   ChevronDown,
@@ -9,11 +10,11 @@ import {
   Search,
   SlidersHorizontal,
 } from 'lucide-react'
-import type { User } from '@repo/api-client'
-import { USER_ROLES } from '@repo/shared'
-import { UserDialog, type DialogState } from '../components/user-dialog'
+import { useEffect, useState } from 'react'
+
+import { type DialogState, UserDialog } from '../components/user-dialog'
 import { UserTable } from '../components/user-table'
-import { roles, statuses, pageSize } from '../constants'
+import { pageSize, roles, statuses } from '../constants'
 
 function normalize(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()

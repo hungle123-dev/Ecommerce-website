@@ -10,26 +10,27 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
     "@repo/api-client": "workspace:*",
     "@repo/shared": "workspace:*",
+    "lucide-react": "1.94.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "lucide-react": "1.94.0",
     "server-only": "^0.0.1",
-    "@fontsource-variable/inter": "^5.2.5",
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
+    "@next/eslint-plugin-next": "16.5.3",
     "@repo/eslint-config": "workspace:*",
-    "typescript": "5.9.3",
-    "eslint": "^9.39.1",
+    "@repo/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@tailwindcss/postcss": "4.3.5",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "4.3.5",
-    "@next/eslint-plugin-next": "16.5.3"
+    "typescript": "5.9.3"
   }
 }

@@ -1,7 +1,8 @@
-import { Pencil, Trash2, UsersRound } from 'lucide-react'
 import type { User } from '@repo/api-client'
-import type { DialogState } from './user-dialog'
+import { Pencil, Trash2, UsersRound } from 'lucide-react'
+
 import { roles } from '../constants'
+import type { DialogState } from './user-dialog'
 
 const colors = ['lilac', 'sky', 'peach', 'mint', 'rose', 'indigo']
 const dateFormat = new Intl.DateTimeFormat('vi-VN', {

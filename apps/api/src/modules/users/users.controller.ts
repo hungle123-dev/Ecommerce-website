@@ -10,16 +10,17 @@ import {
   Put,
 } from '@nestjs/common'
 import {
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiTags,
-  ApiConflictResponse,
-  ApiNotFoundResponse,
 } from '@nestjs/swagger'
-import { UsersService } from './users.service'
+
 import { CreateUserDto } from './dto/create-user.dto'
 import { UserResponseDto } from './dto/user-response.dto'
+import { UsersService } from './users.service'
 
 @ApiTags('Users')
 @Controller('users')
