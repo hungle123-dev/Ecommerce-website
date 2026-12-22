@@ -100,6 +100,8 @@ model Colorway {
   compareAtVnd Int?           @map("compare_at_vnd")
   publishedAt  DateTime?      @map("published_at")
   status       ColorwayStatus @default(DRAFT)
+  displayOrder Int            @default(0) @map("display_order")
+  version      Int            @default(1)
   createdAt    DateTime       @default(now()) @map("created_at")
   updatedAt    DateTime       @default(now()) @updatedAt @map("updated_at")
   product      Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
@@ -116,6 +118,8 @@ model Sku {
   code       String     @unique @db.VarChar(40)
   sizeCode   String     @map("size_code") @db.VarChar(10)
   sizeSort   Int        @map("size_sort")
+  // BR-P09: SKU ngừng bán giữ nguyên mã, không xóa và không tái gán
+  active     Boolean    @default(true)
   createdAt  DateTime   @default(now()) @map("created_at")
   colorway   Colorway   @relation(fields: [colorwayId], references: [id], onDelete: Restrict)
   stockItem  StockItem?

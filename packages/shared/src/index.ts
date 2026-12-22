@@ -24,3 +24,26 @@ export const PHONE_PATTERN = /^0\d{9}$/
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase()
 }
+
+/** Nhóm màu dùng cho bộ lọc, giá trị lưu trong colorways.color_family */
+export const COLOR_FAMILIES = [
+  'black',
+  'white',
+  'grey',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'brown',
+  'beige',
+  'multi',
+] as const
+export type ColorFamily = (typeof COLOR_FAMILIES)[number]
+
+export const PRODUCT_GENDERS = ['MEN', 'WOMEN', 'UNISEX'] as const
+export const PRODUCT_STATUSES = ['DRAFT', 'PUBLISHED', 'HIDDEN', 'ARCHIVED'] as const
+export type ProductStatus = (typeof PRODUCT_STATUSES)[number]
+export const MAX_PRICE_VND = 1_000_000_000
