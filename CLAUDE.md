@@ -19,7 +19,7 @@ Khi đổi cấu trúc source, công cụ hay lệnh, sửa luôn chương 12–
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL, Redis, Mailpit, prisma generate, migrate, seed
+pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL, Redis, Mailpit, build @repo/shared, prisma generate, migrate, seed
 pnpm dev                # web 127.0.0.1:3100, API 127.0.0.1:3101, Swagger /docs
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm format:check      # CI chạy bước này, sửa bằng pnpm format
