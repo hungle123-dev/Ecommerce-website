@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises'
+
 import { createApp } from './bootstrap'
 async function exportOpenApi() {
   const { app, document } = await createApp()

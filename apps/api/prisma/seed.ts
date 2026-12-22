@@ -1,5 +1,7 @@
 import 'dotenv/config'
+
 import { PrismaPg } from '@prisma/adapter-pg'
+
 import { PrismaClient, type Role } from '../src/generated/prisma/client'
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -31,4 +33,9 @@ async function seed() {
   })
   console.log('Added ' + result.count + ' demo users')
 }
-seed().finally(() => db.$disconnect())
+void seed()
+  .catch((error: unknown) => {
+    console.error(error)
+    process.exitCode = 1
+  })
+  .finally(() => db.$disconnect())

@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
 import type { User } from '@repo/api-client'
-import { USER_ROLES, NAME_MIN_LENGTH, NAME_MAX_LENGTH, EMAIL_MAX_LENGTH } from '@repo/shared'
+import { EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, NAME_MIN_LENGTH, USER_ROLES } from '@repo/shared'
+import { X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+
 import { deleteUser, saveUser } from '../api/actions'
 import { roles } from '../constants'
 
@@ -54,7 +55,7 @@ export function UserDialog({
         if (!busy) close()
       }}
     >
-      <form onSubmit={submit} className="grid gap-5">
+      <form onSubmit={(event) => void submit(event)} className="grid gap-5">
         <div className="flex items-center justify-between">
           <h2 id="title">
             {removing ? 'Xóa thành viên?' : user ? 'Chỉnh sửa thành viên' : 'Thêm thành viên'}

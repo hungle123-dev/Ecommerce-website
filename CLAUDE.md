@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+StrideShop là cửa hàng online một nhà bán (giày, đồ thể thao, phụ kiện), làm portfolio. Monorepo pnpm + Turborepo: NestJS API, Next.js web, PostgreSQL qua Prisma 7. Người dùng viết tiếng Việt, trả lời bằng tiếng Việt.
+
+## Tài liệu thiết kế
+
+`docs/` nằm trong `.gitignore`, chỉ có trên máy của chủ repo. Đọc trước khi làm nghiệp vụ:
+
+- `docs/02-use-cases.md`, `docs/03-business-rules.md`: mã UC và BR, tiêu chí nghiệm thu
+- `docs/05-du-lieu.md`: ERD, ràng buộc, index
+- `docs/07-giao-dich.md`: đặt hàng, giữ kho, thứ tự khóa, webhook, hoàn tiền
+- `docs/08-api-va-phan-quyen.md`: endpoint, hợp đồng lỗi, ma trận quyền
+- `docs/09-ke-hoach.md`: milestone và tiến độ, cập nhật khi xong một mốc
+- `docs/12-monorepo.md` đến `docs/15-tich-hop-kiem-thu.md`: cách đặt file, phải khớp với code
+
+Khi đổi cấu trúc source, công cụ hay lệnh, sửa luôn chương 12–15 cho khớp.
+
+## Lệnh
+
+```sh
+pnpm install --frozen-lockfile
+pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL, prisma generate, migrate, seed
+pnpm dev                # web 127.0.0.1:3100, API 127.0.0.1:3101, Swagger /docs
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm format:check      # CI chạy bước này, sửa bằng pnpm format
+pnpm api:generate       # sau mọi thay đổi DTO hoặc endpoint
+pnpm build && pnpm test:e2e   # Playwright, cần PostgreSQL chạy và cổng 3100, 3101 trống
+pnpm format
+```
+
+- Migration mới: `pnpm --filter @repo/api exec prisma migrate dev --create-only --name <tên>`, đọc `migration.sql`, rồi `prisma migrate dev` và `pnpm db:generate`.
+- PostgreSQL local ở cổng 5454 (`pnpm db:up`, `pnpm db:down`). API prefix `/api/v1`.
+- Trên Windows, nếu PowerShell chặn `pnpm.ps1` thì dùng `pnpm.cmd`.
+
+## Cấu trúc
+
+- `apps/api/src/modules/<tên>/`: module phẳng gồm `dto/`, `<tên>.controller.ts`, `<tên>.service.ts`, `<tên>.repository.ts`, `<tên>.module.ts`, `<tên>.service.spec.ts`. Chỉ thêm `domain/`, `use-cases/`, `jobs/` khi nghiệp vụ cần. `users` là module mẫu, gỡ khi có module nghiệp vụ đầu tiên.
+- `apps/api/src/infrastructure/`: kết nối hạ tầng (`database/` có `PrismaService`). `common/`: cơ chế HTTP dùng chung. `config/env.ts`: kiểm tra biến môi trường bằng Zod.
+- `apps/web/src/app/`: chỉ định tuyến. `features/<tên>/`: `api/get-*.ts` để đọc, `api/actions.ts` cho Server Actions, `components/`, `views/`, `schemas/`. `lib/api/client.ts` có `server-only`.
+- `packages/api-client`: `openapi.json` và `src/schema.ts` sinh tự động, không sửa tay. `packages/shared`: hằng số và hàm thuần dùng cả hai phía, không chứa env, Prisma hay NestJS.
+
+## Quy tắc code
+
+- Controller chỉ nhận input và gọi service. Chỉ repository gọi Prisma, và chỉ chạm model của module mình. Module khác dùng service được export, không tiêm repository của nhau.
+- DTO dùng class-validator kèm `@ApiProperty`. `ValidationPipe` đang chặn trường lạ. Response khai báo `select` rõ ràng, không trả kiểu Prisma ra ngoài.
+- Web đọc dữ liệu ở Server Component, ghi qua Server Action, rồi `revalidatePath`. Component client không import `lib/api/client`.
+- Model Prisma mới: PascalCase số ít, `@@map` sang bảng snake_case số nhiều, `@map` cho cột. CHECK viết tay trong `migration.sql`. Không sửa migration đã commit.
+- Tiền là VND nguyên đồng. Backend quyết định giá. Trừ hoặc giữ kho bằng `UPDATE` có điều kiện qua `tx.$executeRaw` và kiểm tra số dòng, không đọc rồi ghi. Thao tác nhiều module dùng chung một `tx` và khóa theo thứ tự ở `docs/07-giao-dich.md`.
+- Prettier: không chấm phẩy, nháy đơn, 100 ký tự, LF (`.gitattributes` ép LF cả trên Windows). UI tiếng Việt.
+
+## Lint ép kiến trúc
+
+Cấu hình chung ở `packages/eslint-config/index.js` (`base(import.meta.dirname)`), luật ranh giới ở `eslint.config.mjs` của từng app. Gặp lỗi lint thì sửa code cho đúng ranh giới, không tắt luật. Nếu một luật thật sự sai, sửa cấu hình và ghi lý do.
+
+- Luật có thông tin kiểu của typescript-eslint: `no-floating-promises`, `no-misused-promises`, `no-unsafe-*`, `consistent-type-imports`. Không đổi import của class được NestJS tiêm sang `import type`.
+- Import tự sắp xếp (`simple-import-sort`), chạy `pnpm --filter <app> exec eslint src --fix`. Tên file và thư mục kebab-case, `app/` của web theo quy ước App Router.
+- API (`eslint-plugin-boundaries`, kiểm tra cả import trong cùng module):
+  - controller → service, use case, dto của module mình
+  - service → repository, domain, dto của module mình, service của module khác
+  - use case → như service, thêm `infrastructure`
+  - repository → domain, dto, `infrastructure`, Prisma Client
+  - dto → dto, domain. domain → domain, không import NestJS, Prisma, class-validator
+  - `*.module.ts` nối mọi thứ trong module, module khác và `infrastructure`. `common` và `config` không import module
+- Web: `app → features → components → lib`, tính năng không import lẫn nhau. Thứ dùng chung đưa xuống `components/` hoặc `lib/`.
+- `packages/shared` không import NestJS, Prisma, Next, React hay `node:*`.
+
+## Kiểm thử
+
+- Unit: `node:test` trong `*.spec.ts` cạnh file, chạy trên `dist/` với `node --test "dist/**/*.spec.js"`.
+- API và trình duyệt: Playwright trong `tests/`, dùng email ngẫu nhiên và dọn dữ liệu trong `finally`.
+- Không báo xong khi chưa chạy lint, typecheck, test và build. Nói rõ bước nào chưa chạy.
+
+## Git và PR
+
+- `main` có ruleset: không push thẳng, không force-push. Mọi thay đổi đi qua nhánh riêng (`feat/…`, `fix/…`, `chore/…`, `docs/…`) và PR.
+- Merge chỉ bằng squash. Tiêu đề PR theo Conventional Commits vì nó thành commit trên `main`, workflow `pr-title` kiểm tra. Check `verify` phải xanh, nhánh phải cập nhật theo `main`.
+- Mô tả PR điền theo `.github/pull_request_template.md`. Chỉ đánh dấu mục checklist đã thật sự làm.
+- Không thêm dòng `Co-Authored-By` của Claude hay dòng ghi công Claude vào commit và PR.
+- Đổi DTO hoặc endpoint thì commit kèm `packages/api-client`. CI chạy `pnpm api:generate` và báo lỗi nếu lệch.
+- Không commit `.env`, secret hay dữ liệu thật. Chỉ commit `.env.example`, và cập nhật nó khi thêm biến môi trường.
+- Commit, push hay merge chỉ khi người dùng yêu cầu.
