@@ -19,17 +19,19 @@ Khi đổi cấu trúc source, công cụ hay lệnh, sửa luôn chương 12–
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL, prisma generate, migrate, seed
+pnpm bootstrap          # tạo .env từ mẫu, bật PostgreSQL và Redis, prisma generate, migrate, seed
 pnpm dev                # web 127.0.0.1:3100, API 127.0.0.1:3101, Swagger /docs
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 pnpm format:check      # CI chạy bước này, sửa bằng pnpm format
 pnpm api:generate       # sau mọi thay đổi DTO hoặc endpoint
 pnpm build && pnpm test:e2e   # Playwright, cần PostgreSQL chạy và cổng 3100, 3101 trống
+pnpm --filter @repo/api test:integration   # test trên PostgreSQL thật, cần pnpm db:up
 pnpm format
 ```
 
 - Migration mới: `pnpm --filter @repo/api exec prisma migrate dev --create-only --name <tên>`, đọc `migration.sql`, rồi `prisma migrate dev` và `pnpm db:generate`.
-- PostgreSQL local ở cổng 5454 (`pnpm db:up`, `pnpm db:down`). API prefix `/api/v1`.
+- PostgreSQL local ở cổng 5454, Redis ở 6390 (`pnpm db:up`, `pnpm db:down`). API chưa nối Redis, `REDIS_URL` có trong `.env.example` cho M11.
+- Seed tách theo module ở `apps/api/prisma/seeds/*.seed.ts`, gọi từ `prisma/seed.ts`. Dùng ID cố định và `skipDuplicates`, tồn đầu kỳ nhập bằng `StockMovement` có `operation_ref` `seed:<mã SKU>`, nên chạy lại không ghi đè tồn đã đổi. API prefix `/api/v1`.
 - Trên Windows, nếu PowerShell chặn `pnpm.ps1` thì dùng `pnpm.cmd`.
 
 ## Cấu trúc
@@ -67,6 +69,7 @@ Cấu hình chung ở `packages/eslint-config/index.js` (`base(import.meta.dirna
 ## Kiểm thử
 
 - Unit: `node:test` trong `*.spec.ts` cạnh file, chạy trên `dist/` với `node --test "dist/**/*.spec.js"`.
+- Tích hợp: `apps/api/test/integration/*.spec.ts` chạy bằng `tsx` (`test:integration`), mỗi lần tự tạo database tạm từ `DATABASE_URL`, chạy `prisma migrate deploy` từ DB trống rồi xóa. Phủ CHECK, unique và seed. Migration có CHECK viết tay thì thêm ca test cho từng CHECK.
 - API và trình duyệt: Playwright trong `tests/`, dùng email ngẫu nhiên và dọn dữ liệu trong `finally`.
 - Không báo xong khi chưa chạy lint, typecheck, test và build. Nói rõ bước nào chưa chạy.
 

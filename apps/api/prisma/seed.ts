@@ -3,6 +3,10 @@ import 'dotenv/config'
 import { PrismaPg } from '@prisma/adapter-pg'
 
 import { PrismaClient, type Role } from '../src/generated/prisma/client'
+import { seedCategories } from './seeds/categories.seed'
+import { seedCollections } from './seeds/collections.seed'
+import { seedInventory } from './seeds/inventory.seed'
+import { seedProducts } from './seeds/products.seed'
 const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 })
@@ -20,7 +24,7 @@ const people: [string, string, Role, boolean][] = [
   ['Phan Thùy Trang', 'thuytrang', 'MEMBER', true],
   ['Trịnh Nhật Long', 'nhatlong', 'MEMBER', true],
 ]
-async function seed() {
+async function seedUsers() {
   const result = await db.user.createMany({
     skipDuplicates: true,
     data: people.map(([name, handle, role, active], i) => ({
@@ -32,6 +36,13 @@ async function seed() {
     })),
   })
   console.log('Added ' + result.count + ' demo users')
+}
+async function seed() {
+  await seedUsers()
+  await seedCategories(db)
+  await seedCollections(db)
+  await seedProducts(db)
+  await seedInventory(db)
 }
 void seed()
   .catch((error: unknown) => {
