@@ -1,4 +1,8 @@
-import { redirect } from 'next/navigation'
 export default function Home() {
-  redirect('/users')
+  return (
+    <div>
+      <h1>StrideShop</h1>
+      <p>Giày, đồ thể thao và phụ kiện cho người chạy bộ.</p>
+    </div>
+  )
 }

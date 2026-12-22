@@ -14,16 +14,16 @@ pnpm dev
 
 Nếu PowerShell chặn tệp `pnpm.ps1`, dùng `pnpm.cmd` thay cho `pnpm` trong các lệnh trên.
 
-| Dịch vụ        | Địa chỉ                                                                    |
-| -------------- | -------------------------------------------------------------------------- |
-| Giao diện      | [http://127.0.0.1:3100/users](http://127.0.0.1:3100/users)                 |
-| Swagger UI     | [http://127.0.0.1:3101/docs](http://127.0.0.1:3101/docs)                   |
-| API thành viên | [http://127.0.0.1:3101/api/v1/users](http://127.0.0.1:3101/api/v1/users)   |
-| Kiểm tra API   | [http://127.0.0.1:3101/api/v1/health](http://127.0.0.1:3101/api/v1/health) |
-| PostgreSQL     | `127.0.0.1:5454`                                                           |
-| Redis          | `127.0.0.1:6390`                                                           |
+| Dịch vụ      | Địa chỉ                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Giao diện    | [http://127.0.0.1:3100](http://127.0.0.1:3100)                                               |
+| Swagger UI   | [http://127.0.0.1:3101/docs](http://127.0.0.1:3101/docs)                                     |
+| Cây danh mục | [http://127.0.0.1:3101/api/v1/categories/tree](http://127.0.0.1:3101/api/v1/categories/tree) |
+| Kiểm tra API | [http://127.0.0.1:3101/api/v1/health](http://127.0.0.1:3101/api/v1/health)                   |
+| PostgreSQL   | `127.0.0.1:5454`                                                                             |
+| Redis        | `127.0.0.1:6390`                                                                             |
 
-`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL và Redis bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp dữ liệu mẫu (12 thành viên, danh mục, bộ sưu tập, Velocity 01 cùng áo, mũ và tồn kho). Lệnh giữ nguyên tệp `.env` đã có, chạy lại không tạo bản ghi trùng và không ghi đè số tồn đã đổi. Chỉ chạy trên database phát triển. Docker Compose chỉ chạy PostgreSQL và Redis (API chưa kết nối Redis). FE và BE chạy bằng Node.js trên máy.
+`pnpm bootstrap` sao chép các tệp môi trường còn thiếu, khởi động PostgreSQL và Redis bằng Docker Compose, sinh Prisma Client, áp dụng migration và nạp dữ liệu mẫu (danh mục, bộ sưu tập, Velocity 01 cùng áo, mũ và tồn kho). Lệnh giữ nguyên tệp `.env` đã có, chạy lại không tạo bản ghi trùng và không ghi đè số tồn đã đổi. Chỉ chạy trên database phát triển. Docker Compose chỉ chạy PostgreSQL và Redis (API chưa kết nối Redis). FE và BE chạy bằng Node.js trên máy.
 
 Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng PostgreSQL, Redis và giữ volume dữ liệu. Lần sau dùng `pnpm db:up` rồi `pnpm dev`.
 
@@ -31,13 +31,13 @@ Dừng hai ứng dụng bằng Ctrl+C. Chạy `pnpm db:down` để dừng Postgr
 
 | Đường dẫn                                                                                                    | Nội dung                                          |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| [apps/api/src/modules/users](apps/api/src/modules/users)                                                     | Controller, service, repository, DTO và unit test |
+| [apps/api/src/modules/catalog](apps/api/src/modules/catalog)                                                 | Controller, service, repository, DTO và unit test |
 | [apps/api/src/infrastructure](apps/api/src/infrastructure)                                                   | Kết nối Prisma, quản lý vòng đời kết nối          |
 | [apps/api/prisma](apps/api/prisma)                                                                           | Schema, migration và dữ liệu phát triển           |
 | [apps/web/src/app](apps/web/src/app)                                                                         | App Router, layout, loading và trang lỗi          |
-| [apps/web/src/features/users](apps/web/src/features/users)                                                   | Giao diện, Server Actions, tìm kiếm và validation |
+| [apps/web/src/features/catalog](apps/web/src/features/catalog)                                               | Đọc dữ liệu, menu danh mục và trang danh mục      |
 | [packages/api-client](packages/api-client)                                                                   | OpenAPI, kiểu TypeScript và HTTP client           |
-| [packages/shared](packages/shared)                                                                           | Vai trò, giới hạn độ dài tên và email             |
+| [packages/shared](packages/shared)                                                                           | Hằng số và hàm thuần dùng cả hai phía             |
 | [packages/typescript-config](packages/typescript-config) và [packages/eslint-config](packages/eslint-config) | Cấu hình chung                                    |
 | [tests](tests)                                                                                               | Playwright cho API và trình duyệt                 |
 

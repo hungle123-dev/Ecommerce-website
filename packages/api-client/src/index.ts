@@ -4,8 +4,7 @@ import type { components, paths } from './schema'
 
 export type { components, paths }
 export type ApiClient = Client<paths>
-export type User = components['schemas']['UserResponseDto']
-export type UserInput = components['schemas']['CreateUserDto']
+export type CategoryNode = components['schemas']['CategoryNodeDto']
 
 export const createApiClient = (baseUrl: string): ApiClient =>
   createClient<paths>({ baseUrl, cache: 'no-store' })

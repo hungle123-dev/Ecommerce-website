@@ -22,7 +22,7 @@ export class ProblemDto {
   @ApiProperty({ example: 'Dữ liệu gửi lên không hợp lệ.' })
   detail!: string
 
-  @ApiProperty({ example: '/api/v1/users' })
+  @ApiProperty({ example: '/api/v1/categories/tree' })
   instance!: string
 
   @ApiProperty({ example: 'VALIDATION_FAILED' })

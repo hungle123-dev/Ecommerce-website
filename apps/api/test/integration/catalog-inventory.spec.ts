@@ -64,13 +64,12 @@ async function newColorway(slug: string, price = 1000) {
 }
 
 describe('migration từ database trống', () => {
-  test('mọi bảng của catalog và tồn kho tồn tại, bảng User giữ nguyên', async () => {
+  test('mọi bảng của catalog và tồn kho tồn tại, bảng mẫu User đã bị gỡ', async () => {
     const rows = await db.$queryRawUnsafe<{ tablename: string }[]>(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public'`,
     )
     const tables = rows.map((r) => r.tablename)
     for (const name of [
-      'User',
       'categories',
       'products',
       'collections',
@@ -82,6 +81,7 @@ describe('migration từ database trống', () => {
     ]) {
       assert.ok(tables.includes(name), `Thiếu bảng ${name}`)
     }
+    assert.ok(!tables.includes('User'), 'Bảng User phải đã được bỏ')
   })
 
   test('schema.prisma khớp với kết quả của các migration (không lệch, không mất index)', () => {

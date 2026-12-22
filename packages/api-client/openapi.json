@@ -71,9 +71,9 @@
         ]
       }
     },
-    "/api/v1/users": {
+    "/api/v1/categories/tree": {
       "get": {
-        "operationId": "UsersController_list",
+        "operationId": "CatalogController_tree",
         "parameters": [],
         "responses": {
           "200": {
@@ -81,10 +81,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserResponseDto"
-                  }
+                  "$ref": "#/components/schemas/CategoryTreeResponseDto"
                 }
               }
             }
@@ -101,255 +98,7 @@
           }
         },
         "tags": [
-          "Users"
-        ]
-      },
-      "post": {
-        "operationId": "UsersController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUserDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_FAILED)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Xung đột dữ liệu (CONFLICT hoặc mã nghiệp vụ)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi hệ thống (INTERNAL_ERROR)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
-        ]
-      }
-    },
-    "/api/v1/users/{id}": {
-      "get": {
-        "operationId": "UsersController_find",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_FAILED)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Không tìm thấy (NOT_FOUND)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi hệ thống (INTERNAL_ERROR)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
-        ]
-      },
-      "put": {
-        "operationId": "UsersController_replace",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUserDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_FAILED)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Không tìm thấy (NOT_FOUND)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Xung đột dữ liệu (CONFLICT hoặc mã nghiệp vụ)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi hệ thống (INTERNAL_ERROR)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
-        ]
-      },
-      "delete": {
-        "operationId": "UsersController_remove",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": ""
-          },
-          "400": {
-            "description": "Dữ liệu không hợp lệ (VALIDATION_FAILED)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Không tìm thấy (NOT_FOUND)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Lỗi hệ thống (INTERNAL_ERROR)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Users"
+          "Catalog"
         ]
       }
     }
@@ -402,7 +151,7 @@
           },
           "instance": {
             "type": "string",
-            "example": "/api/v1/users"
+            "example": "/api/v1/categories/tree"
           },
           "code": {
             "type": "string",
@@ -429,82 +178,53 @@
           "requestId"
         ]
       },
-      "UserResponseDto": {
+      "CategoryNodeDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "example": "Trần Minh Anh",
-            "minLength": 2,
-            "maxLength": 80
-          },
-          "email": {
-            "type": "string",
-            "example": "anh@example.com",
-            "format": "email",
-            "maxLength": 254
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "ADMIN",
-              "EDITOR",
-              "MEMBER"
-            ]
-          },
-          "active": {
-            "type": "boolean"
-          },
           "id": {
             "type": "string",
             "format": "uuid"
           },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "required": [
-          "name",
-          "email",
-          "role",
-          "active",
-          "id",
-          "createdAt"
-        ]
-      },
-      "CreateUserDto": {
-        "type": "object",
-        "properties": {
           "name": {
             "type": "string",
-            "example": "Trần Minh Anh",
-            "minLength": 2,
-            "maxLength": 80
+            "example": "Running"
           },
-          "email": {
+          "slug": {
             "type": "string",
-            "example": "anh@example.com",
-            "format": "email",
-            "maxLength": 254
+            "example": "running"
           },
-          "role": {
+          "path": {
             "type": "string",
-            "enum": [
-              "ADMIN",
-              "EDITOR",
-              "MEMBER"
-            ]
+            "example": "giay/running",
+            "description": "Đường dẫn từ gốc, dùng cho URL /c/<path>"
           },
-          "active": {
-            "type": "boolean"
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryNodeDto"
+            }
           }
         },
         "required": [
+          "id",
           "name",
-          "email",
-          "role",
-          "active"
+          "slug",
+          "path",
+          "children"
+        ]
+      },
+      "CategoryTreeResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryNodeDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

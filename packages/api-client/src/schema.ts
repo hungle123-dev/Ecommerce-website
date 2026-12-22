@@ -36,33 +36,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/users": {
+    "/api/v1/categories/tree": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["UsersController_list"];
+        get: operations["CatalogController_tree"];
         put?: never;
-        post: operations["UsersController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["UsersController_find"];
-        put: operations["UsersController_replace"];
         post?: never;
-        delete: operations["UsersController_remove"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -87,7 +71,7 @@ export interface components {
             status: number;
             /** @example Dữ liệu gửi lên không hợp lệ. */
             detail: string;
-            /** @example /api/v1/users */
+            /** @example /api/v1/categories/tree */
             instance: string;
             /** @example VALIDATION_FAILED */
             code: string;
@@ -95,33 +79,22 @@ export interface components {
             requestId: string;
             errors?: components["schemas"]["FieldErrorDto"][];
         };
-        UserResponseDto: {
-            /** @example Trần Minh Anh */
-            name: string;
-            /**
-             * Format: email
-             * @example anh@example.com
-             */
-            email: string;
-            /** @enum {string} */
-            role: "ADMIN" | "EDITOR" | "MEMBER";
-            active: boolean;
+        CategoryNodeDto: {
             /** Format: uuid */
             id: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CreateUserDto: {
-            /** @example Trần Minh Anh */
+            /** @example Running */
             name: string;
+            /** @example running */
+            slug: string;
             /**
-             * Format: email
-             * @example anh@example.com
+             * @description Đường dẫn từ gốc, dùng cho URL /c/<path>
+             * @example giay/running
              */
-            email: string;
-            /** @enum {string} */
-            role: "ADMIN" | "EDITOR" | "MEMBER";
-            active: boolean;
+            path: string;
+            children: components["schemas"]["CategoryNodeDto"][];
+        };
+        CategoryTreeResponseDto: {
+            items: components["schemas"]["CategoryNodeDto"][];
         };
     };
     responses: never;
@@ -185,7 +158,7 @@ export interface operations {
             };
         };
     };
-    UsersController_list: {
+    CatalogController_tree: {
         parameters: {
             query?: never;
             header?: never;
@@ -199,212 +172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserResponseDto"][];
-                };
-            };
-            /** @description Lỗi hệ thống (INTERNAL_ERROR) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-        };
-    };
-    UsersController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUserDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
-                };
-            };
-            /** @description Dữ liệu không hợp lệ (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Xung đột dữ liệu (CONFLICT hoặc mã nghiệp vụ) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Lỗi hệ thống (INTERNAL_ERROR) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-        };
-    };
-    UsersController_find: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
-                };
-            };
-            /** @description Dữ liệu không hợp lệ (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Không tìm thấy (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Lỗi hệ thống (INTERNAL_ERROR) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-        };
-    };
-    UsersController_replace: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUserDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponseDto"];
-                };
-            };
-            /** @description Dữ liệu không hợp lệ (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Không tìm thấy (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Xung đột dữ liệu (CONFLICT hoặc mã nghiệp vụ) */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Lỗi hệ thống (INTERNAL_ERROR) */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-        };
-    };
-    UsersController_remove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Dữ liệu không hợp lệ (VALIDATION_FAILED) */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
-                };
-            };
-            /** @description Không tìm thấy (NOT_FOUND) */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDto"];
+                    "application/json": components["schemas"]["CategoryTreeResponseDto"];
                 };
             };
             /** @description Lỗi hệ thống (INTERNAL_ERROR) */
